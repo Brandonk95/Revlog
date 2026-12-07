@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { confirmDelete } from '../components/ui.jsx';
+import { MACHINE_KINDS } from '../lib/defaults.js';
+import { parseNum, UNITS } from '../lib/format.js';
+import { useData, useMachine } from '../lib/store.jsx';
+import NotFound from './NotFound.jsx';
+
+export default function MachineForm() {
+  const { id } = useParams();
+  const existing = useMachine(id);
+  const { saveMachine, deleteMachine } = useData();
+  const navigate = useNavigate();
+  const [f, setF] = useState(
+    existing || { name: '', kind: 'Truck', engine: '', trim: '', meter_unit: 'mi', current_reading: '' },
+  );
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  if (id && !existing) return <NotFound what="machine" />;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    if (saving) return;
+    if (!f.name.trim()) return setError('Give it a name, e.g. “2019 Toyota Tacoma”.');
+    const reading = parseNum(f.current_reading);
+    if (reading == null) return setError('Enter the current reading.');
+    setSaving(true);
+    const newId = await saveMachine({ ...f, name: f.name.trim(), current_reading: reading });
+    setSaving(false);
+    if (newId) navigate(`/machines/${newId}`);
+  }
+
+  return (
+    <div className="page" style={{ maxWidth: 640 }}>
+      <header className="page-head">
+        <div className="titles">
+          <nav aria-label="Breadcrumb" className="crumbs">
+            <Link to="/">Garage</Link>
+            <span aria-hidden="true">/</span>
+            <span>{existing ? existing.name : 'New machine'}</span>
+          </nav>
+          <h1>{existing ? 'Edit machine' : 'Add a machine'}</h1>
+          <p>Anything with an engine. Pick the meter it uses: miles, km or engine hours.</p>
+        </div>
+      </header>
+
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <label className="field">
+          <span>Name</span>
+          <input autoFocus value={f.name} onChange={set('name')} placeholder="e.g. 2019 Toyota Tacoma" />
+        </label>
+        <div className="grid-2">
+          <label className="field">
+            <span>Kind</span>
+            <select value={f.kind} onChange={set('kind')}>
+              {MACHINE_KINDS.map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Trim / model (optional)</span>
+            <input value={f.trim || ''} onChange={set('trim')} placeholder="e.g. TRD Off-Road" />
+          </label>
+        </div>
+        <label className="field">
+          <span>Engine</span>
+          <input value={f.engine} onChange={set('engine')} placeholder="e.g. 3.5L V6 · gas" />
+        </label>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="section-label">Meter</span>
+          <div role="group" aria-label="Meter unit" className="segmented" style={{ '--n': 3 }}>
+            {Object.entries({ mi: 'Miles', km: 'Kilometers', hrs: 'Engine hours' }).map(([u, label]) => (
+              <button key={u} type="button" aria-pressed={f.meter_unit === u} onClick={() => setF({ ...f, meter_unit: u })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="field">
+          <span>
+            Current {UNITS[f.meter_unit].meter.toLowerCase()} reading ({f.meter_unit})
+          </span>
+          <input className="num big" inputMode="decimal" value={f.current_reading} onChange={set('current_reading')} placeholder="0" />
+        </label>
+
+        {error && (
+          <div className="form-error" role="alert">
+            {error}
+          </div>
+        )}
+        <div className="actions" style={{ justifyContent: 'space-between' }}>
+          {existing ? (
+            <button
+              type="button"
+              className="btn danger"
+              onClick={async () => {
+                if (confirmDelete(`${existing.name} and all its entries, parts and receipts`)) {
+                  if (await deleteMachine(existing.id)) navigate('/');
+                }
+              }}
+            >
+              Delete machine
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="actions">
+            <button type="button" className="btn" onClick={() => navigate(-1)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn primary" disabled={saving}>
+              {saving ? 'Saving…' : existing ? 'Save changes' : 'Add machine'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

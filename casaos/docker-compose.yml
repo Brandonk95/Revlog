@@ -1,0 +1,117 @@
+# Revlog for CasaOS, with automatic updates every 5 minutes.
+#
+# Install: CasaOS dashboard -> App Store -> Custom Install -> Import,
+# paste this file (or upload it), then Install.
+#
+# Before importing, replace YOUR_GITHUB_USER below with your GitHub username
+# (lowercase). The image is built and published by .github/workflows/docker.yml
+# on every push to main, and the GHCR package must be set to public.
+#
+# Data: the database and uploaded receipts live in /DATA/AppData/revlog/pb_data.
+# Updates never touch it, and new schema migrations run automatically on start.
+#
+# Admin: set PB_ADMIN_EMAIL / PB_ADMIN_PASSWORD (in CasaOS: app settings ->
+# Environment variables) to create the PocketBase admin, then open /_/ .
+# Everyone else just signs up on the Revlog login page.
+#
+# Updates: the `watchtower` service checks the registry every 300 seconds and
+# restarts Revlog when a new :latest image is published. It's scoped to this
+# app only (WATCHTOWER_SCOPE=revlog), so it won't touch your other CasaOS apps.
+
+name: revlog
+
+services:
+  revlog:
+    image: ghcr.io/YOUR_GITHUB_USER/revlog:latest
+    container_name: revlog
+    restart: unless-stopped
+    ports:
+      - target: 8090
+        published: "8080"
+        protocol: tcp
+    environment:
+      TZ: ${TZ:-UTC}
+      PB_ADMIN_EMAIL: ""
+      PB_ADMIN_PASSWORD: ""
+    volumes:
+      - type: bind
+        source: /DATA/AppData/revlog/pb_data
+        target: /pb/pb_data
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.scope: revlog
+      icon: https://raw.githubusercontent.com/YOUR_GITHUB_USER/revlog/main/public/icon.svg
+    x-casaos:
+      envs:
+        - container: PB_ADMIN_EMAIL
+          description:
+            en_us: Optional. Email for the PocketBase admin account (admin UI at /_/).
+        - container: PB_ADMIN_PASSWORD
+          description:
+            en_us: Optional. Password for the PocketBase admin account (10+ characters).
+      ports:
+        - container: "8090"
+          description:
+            en_us: Web UI and API
+      volumes:
+        - container: /pb/pb_data
+          description:
+            en_us: Database and uploaded receipts. Back this folder up.
+    cpu_shares: 50
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    network_mode: bridge
+
+  watchtower:
+    # Maintained fork of containrrr/watchtower; the original fails against Docker Engine 29+.
+    image: nickfedor/watchtower:latest
+    container_name: revlog-watchtower
+    restart: unless-stopped
+    environment:
+      WATCHTOWER_POLL_INTERVAL: "300"   # 5 minutes
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCOPE: revlog
+      WATCHTOWER_CLEANUP: "true"        # remove the old image after updating
+      WATCHTOWER_INCLUDE_RESTARTING: "true"
+      TZ: ${TZ:-UTC}
+    labels:
+      com.centurylinklabs.watchtower.scope: revlog
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    cpu_shares: 10
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    network_mode: bridge
+    x-casaos:
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_us: Docker socket, needed to pull and restart the Revlog container.
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: revlog
+  author: Revlog
+  developer: Revlog
+  category: Utilities
+  icon: https://raw.githubusercontent.com/YOUR_GITHUB_USER/revlog/main/public/icon.svg
+  tagline:
+    en_us: Maintenance and upgrade logger for anything with an engine
+  description:
+    en_us: >-
+      Track service, upgrades, fuel and receipts for trucks, bikes, boats, mowers,
+      generators and chainsaws. Each machine uses miles, km or engine hours, and
+      service intervals are "every X units or Y months, whichever comes first".
+  title:
+    en_us: Revlog
+  index: /
+  port_map: "8080"
+  scheme: http

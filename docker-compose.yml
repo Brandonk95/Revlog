@@ -1,0 +1,26 @@
+# Revlog: plain Docker Compose.
+#   docker compose up -d --build
+# then open http://<host>:8080 and create your account.
+# PocketBase admin UI: http://<host>:8080/_/
+#
+# Builds from this folder. To run the published image instead, replace `build: .`
+# with `image: ghcr.io/<your-github-user>/revlog:latest`.
+
+services:
+  revlog:
+    build: .
+    image: revlog:local
+    container_name: revlog
+    restart: unless-stopped
+    ports:
+      - "${REVLOG_PORT:-8080}:8090"
+    environment:
+      TZ: ${TZ:-UTC}
+      # Optional: creates the PocketBase admin account on start.
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-}
+    volumes:
+      - revlog_data:/pb/pb_data   # database + uploaded receipts. Back this up.
+
+volumes:
+  revlog_data:

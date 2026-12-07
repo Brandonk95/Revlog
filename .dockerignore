@@ -1,0 +1,6 @@
+node_modules
+dist
+design-extract
+pb_data
+.git
+*.zip
