@@ -3,9 +3,8 @@
 # Install: CasaOS dashboard -> App Store -> Custom Install -> Import,
 # paste this file (or upload it), then Install.
 #
-# Before importing, replace YOUR_GITHUB_USER below with your GitHub username
-# (lowercase). The image is built and published by .github/workflows/docker.yml
-# on every push to main, and the GHCR package must be set to public.
+# The image is built and published by .github/workflows/docker.yml on every
+# push to main. The GHCR package (ghcr.io/brandonk95/revlog) must be public.
 #
 # Data: the database and uploaded receipts live in /DATA/AppData/revlog/pb_data.
 # Updates never touch it, and new schema migrations run automatically on start.
@@ -22,7 +21,7 @@ name: revlog
 
 services:
   revlog:
-    image: ghcr.io/YOUR_GITHUB_USER/revlog:latest
+    image: ghcr.io/brandonk95/revlog:latest
     container_name: revlog
     restart: unless-stopped
     ports:
@@ -40,7 +39,7 @@ services:
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.scope: revlog
-      icon: https://raw.githubusercontent.com/YOUR_GITHUB_USER/revlog/main/public/icon.svg
+      icon: https://raw.githubusercontent.com/Brandonk95/Revlog/main/public/icon.svg
     x-casaos:
       envs:
         - container: PB_ADMIN_EMAIL
@@ -102,7 +101,7 @@ x-casaos:
   author: Revlog
   developer: Revlog
   category: Utilities
-  icon: https://raw.githubusercontent.com/YOUR_GITHUB_USER/revlog/main/public/icon.svg
+  icon: https://raw.githubusercontent.com/Brandonk95/Revlog/main/public/icon.svg
   tagline:
     en_us: Maintenance and upgrade logger for anything with an engine
   description:
