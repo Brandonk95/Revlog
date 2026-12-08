@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useP
 import EntriesTable from '../components/EntriesTable.jsx';
 import ExportMenu from '../components/ExportMenu.jsx';
 import Icon from '../components/Icon.jsx';
+import MachinePhoto from '../components/MachinePhoto.jsx';
 import NumInput from '../components/NumInput.jsx';
 import { AttachReceipt } from '../components/Receipts.jsx';
 import { confirmDelete, Dialog, ProgressBar, StatusPill, useToast } from '../components/ui.jsx';
@@ -45,11 +46,14 @@ export default function MachinePage() {
           <span>{machine.name}</span>
         </nav>
         <div className="page-head">
-          <div className="titles">
-            <h1>{onUpgrades ? 'Build sheet' : machine.name}</h1>
-            <p>
-              {subtitle} · <span className="num">{fmtReadingUnit(machine.current_reading, machine.meter_unit)}</span>
-            </p>
+          <div className="head-ident">
+            {machine.photo && <MachinePhoto machine={machine} thumb="160x160" className="head-thumb" />}
+            <div className="titles">
+              <h1>{onUpgrades ? 'Build sheet' : machine.name}</h1>
+              <p>
+                {subtitle} · <span className="num">{fmtReadingUnit(machine.current_reading, machine.meter_unit)}</span>
+              </p>
+            </div>
           </div>
           <div className="actions no-print">
             <Link className="btn" to={`/machines/${machine.id}/edit`}>

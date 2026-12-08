@@ -8,6 +8,7 @@ import LogEntry from './pages/LogEntry.jsx';
 import MachineForm from './pages/MachineForm.jsx';
 import MachinePage, { MachineEntries, MachineReceipts, MachineSchedule } from './pages/MachinePage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import UpdateNotice from './components/UpdateNotice.jsx';
 import ReceiptsPage from './pages/ReceiptsPage.jsx';
 import Schedules from './pages/Schedules.jsx';
 import Settings from './pages/Settings.jsx';
@@ -15,6 +16,15 @@ import UpgradesIndex from './pages/UpgradesIndex.jsx';
 import { DataProvider, useAuth } from './lib/store.jsx';
 
 export default function App() {
+  return (
+    <>
+      <Screens />
+      <UpdateNotice />
+    </>
+  );
+}
+
+function Screens() {
   const { user } = useAuth();
 
   // Signed out: every URL shows the sign-in page, and you land back where you were after.

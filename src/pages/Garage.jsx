@@ -1,3 +1,4 @@
+import MachinePhoto from '../components/MachinePhoto.jsx';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import EntriesTable, { entryTitle } from '../components/EntriesTable.jsx';
@@ -126,7 +127,8 @@ export default function Garage() {
 
       <section className="machines" aria-label="Machines">
         {visibleCards.map(({ machine: m, next }) => (
-          <Link key={m.id} to={`/machines/${m.id}`} className="machine-card">
+          <Link key={m.id} to={`/machines/${m.id}`} className={`machine-card${m.photo ? ' has-photo' : ''}`}>
+            {m.photo && <MachinePhoto machine={m} thumb="600x400" className="banner" />}
             <div className="top">
               <div className="ident">
                 <span className="kind">{m.kind}</span>

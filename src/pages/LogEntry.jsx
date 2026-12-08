@@ -3,7 +3,8 @@
 
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Icon, { kindIcon } from '../components/Icon.jsx';
+import Icon from '../components/Icon.jsx';
+import MachinePhoto from '../components/MachinePhoto.jsx';
 import NumInput, { formatTyping } from '../components/NumInput.jsx';
 import { AttachReceipt, ReceiptChips } from '../components/Receipts.jsx';
 import { chipsFor, defaultInterval, ENTRY_TYPES, PRIORITIES, UPGRADE_CATEGORIES } from '../lib/defaults.js';
@@ -179,7 +180,7 @@ export default function LogEntry() {
       <div className="body">
         <label className="machine-pick">
           <div className="ico">
-            <Icon name={kindIcon(machine?.kind)} size={20} stroke="var(--accent)" />
+            <MachinePhoto machine={machine} thumb="160x160" />
           </div>
           <div className="txt">
             <b>{machine?.name}</b>

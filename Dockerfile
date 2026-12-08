@@ -4,7 +4,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+# commit SHA from CI, so open tabs can tell a new build was deployed
+ARG GIT_SHA=""
+RUN GIT_SHA="$GIT_SHA" npm run build
 
 # ---- PocketBase serves the API, the admin UI (/_/) and the built app ----
 FROM alpine:3.22

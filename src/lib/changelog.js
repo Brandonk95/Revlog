@@ -1,0 +1,26 @@
+// What's new, newest first. When you bump the version in package.json, add an
+// entry here and signed-in users get a small "What's new" card once.
+export const CHANGELOG = [
+  {
+    version: '0.2.0',
+    date: '2026-12-08',
+    notes: [
+      'Machine photos: add one from Edit machine. Only you can see them.',
+      'Edit any log entry or part after saving it.',
+      'Export service history and build sheets as PDF, or entries and parts as CSV.',
+      'Readings and costs get commas as you type.',
+      'You’ll get a heads-up like this one whenever Revlog updates.',
+    ],
+  },
+];
+
+/** -1, 0 or 1, comparing "1.2.3"-style versions. */
+export function compareVersions(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}

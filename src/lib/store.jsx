@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { defaultInterval } from './defaults.js';
-import { receiptsOf } from './files.js';
+import { photoOf, receiptsOf } from './files.js';
 import { errorMessage, pb } from './pb.js';
 
 // ---------------------------------------------------------------------------
@@ -76,6 +76,7 @@ const normalize = {
   machines: (r) => ({
     id: r.id, name: r.name, kind: r.kind, engine: r.engine, trim: r.trim,
     meter_unit: r.meter_unit, current_reading: r.current_reading || 0, created: r.created,
+    photo: photoOf(r),
   }),
   entries: (r) => ({
     id: r.id, machine: r.machine, type: r.type, date: r.date, reading: r.reading, cost: r.cost,
@@ -192,6 +193,9 @@ export function DataProvider({ children }) {
     (m) =>
       act(async () => {
         const body = clean('machines', { ...m, current_reading: Number(m.current_reading) || 0 });
+        // photoFile: a new File to upload; removePhoto: clear the current one
+        if (m.photoFile) body.photo = m.photoFile;
+        else if (m.removePhoto) body.photo = null;
         const rec = m.id ? await col('machines').update(m.id, body) : await col('machines').create({ ...body, owner: user.id });
         return rec.id;
       }),

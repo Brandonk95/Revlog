@@ -391,3 +391,36 @@ table.data .nowrap { white-space: nowrap; }
   .panel, .stat { border-color: #ccc; }
   table.data td { border-color: #ddd; }
 }
+
+/* ---------- machine photos ---------- */
+.machine-photo { display: block; object-fit: cover; width: 100%; height: 100%; }
+.machine-photo.placeholder { display: flex; align-items: center; justify-content: center; background: var(--surface-3); }
+.machine-card.has-photo { padding-top: 0; overflow: hidden; }
+.machine-card .banner { margin: 0 -20px; width: calc(100% + 40px); height: 150px; border-bottom: 1px solid var(--border); }
+.head-ident { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
+.head-thumb { width: 72px; height: 72px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
+@media (max-width: 599px) { .head-thumb { width: 56px; height: 56px; } }
+.machine-pick .ico { overflow: hidden; }
+.photo-field { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.photo-field .preview { width: 168px; height: 112px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
+.photo-actions { display: flex; flex-direction: column; gap: 8px; }
+.photo-actions small { font-size: 12px; }
+
+/* ---------- update / what's new card ---------- */
+.notice {
+  position: fixed; right: 20px; bottom: 20px; z-index: 55; width: 320px; max-width: calc(100vw - 32px);
+  padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface-2);
+  border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 8px;
+  font-size: 13px; animation: notice-in 0.2s ease-out;
+}
+.notice-head { display: flex; align-items: center; gap: 8px; }
+.notice-head b { font-family: var(--font-head); font-size: 15px; }
+.notice-head .num { margin-left: auto; font-size: 12px; }
+.notice p { margin: 0; color: var(--text-muted); }
+.notice ul { margin: 0; padding-left: 18px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+.notice .actions { justify-content: flex-end; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 599px) { .notice { left: 16px; right: 16px; bottom: 16px; width: auto; max-width: none; } }
+@media print { .notice { display: none; } }
+.notice.raised { bottom: 104px; }

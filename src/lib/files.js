@@ -40,17 +40,28 @@ async function fileToken() {
   return tokenCache.value;
 }
 
-/** URL for a saved receipt (optionally a thumbnail). */
-export async function receiptUrl(receipt, { thumb, download } = {}) {
+/** Token-signed URL for any protected file on a record. */
+export async function fileUrl(rec, filename, { thumb, download } = {}) {
   const token = await fileToken();
   const opts = { token };
   if (thumb) opts.thumb = thumb;
   if (download) opts.download = 1;
-  return pb.files.getURL({ ...receipt.rec, receipts: [receipt.id] }, receipt.id, opts);
+  return pb.files.getURL(rec, filename, opts);
+}
+
+/** URL for a saved receipt (optionally a thumbnail). */
+export function receiptUrl(receipt, opts) {
+  return fileUrl(receipt.rec, receipt.id, opts);
+}
+
+/** A machine's photo for the UI: { name, rec } or null. */
+export function photoOf(record) {
+  if (!record.photo) return null;
+  return { name: record.photo, rec: { id: record.id, collectionId: record.collectionId, collectionName: record.collectionName } };
 }
 
 /** Shrink large photos before upload so a phone camera shot doesn't eat storage. */
-async function shrinkImage(file, maxSide = 2000) {
+export async function shrinkImage(file, maxSide = 2000) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
   try {
     const bitmap = await createImageBitmap(file);

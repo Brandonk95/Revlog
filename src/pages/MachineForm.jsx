@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { confirmDelete } from '../components/ui.jsx';
 import { MACHINE_KINDS } from '../lib/defaults.js';
+import MachinePhoto from '../components/MachinePhoto.jsx';
 import NumInput from '../components/NumInput.jsx';
+import { shrinkImage } from '../lib/files.js';
 import { fmtReading, parseNum, UNITS } from '../lib/format.js';
 import { useData, useMachine } from '../lib/store.jsx';
 import NotFound from './NotFound.jsx';
@@ -17,11 +19,25 @@ export default function MachineForm() {
       ? { ...existing, current_reading: fmtReading(existing.current_reading, existing.meter_unit) }
       : { name: '', kind: 'Truck', engine: '', trim: '', meter_unit: 'mi', current_reading: '' },
   );
+  // photo: the saved photo ({ name, rec }), a newly picked File, or null for none
+  const [photo, setPhoto] = useState(existing?.photo || null);
+  const fileInput = useRef(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   if (id && !existing) return <NotFound what="machine" />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  async function pickPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setError('That file isn’t a photo.');
+    const small = await shrinkImage(file, 1600);
+    if (small.size > 10 * 1024 * 1024) return setError('That photo is too big (10 MB max).');
+    setError('');
+    setPhoto(small);
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -30,7 +46,13 @@ export default function MachineForm() {
     const reading = parseNum(f.current_reading);
     if (reading == null) return setError('Enter the current reading.');
     setSaving(true);
-    const newId = await saveMachine({ ...f, name: f.name.trim(), current_reading: reading });
+    const newId = await saveMachine({
+      ...f,
+      name: f.name.trim(),
+      current_reading: reading,
+      photoFile: photo instanceof File ? photo : undefined,
+      removePhoto: !!existing?.photo && !photo,
+    });
     setSaving(false);
     if (newId) navigate(`/machines/${newId}`);
   }
@@ -50,6 +72,24 @@ export default function MachineForm() {
       </header>
 
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="photo-field">
+          <MachinePhoto machine={f} photo={photo} thumb="600x400" iconSize={36} className="preview" />
+          <div className="photo-actions">
+            <span className="section-label">Photo (optional)</span>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+                {photo ? 'Change photo' : 'Add photo'}
+              </button>
+              {photo && (
+                <button type="button" className="btn ghost" onClick={() => setPhoto(null)}>
+                  Remove
+                </button>
+              )}
+            </div>
+            <small className="faint">Only you can see it. JPG, PNG, WebP or HEIC.</small>
+          </div>
+          <input ref={fileInput} type="file" accept="image/*" hidden onChange={pickPhoto} />
+        </div>
         <label className="field">
           <span>Name</span>
           <input autoFocus value={f.name} onChange={set('name')} placeholder="e.g. 2019 Toyota Tacoma" />

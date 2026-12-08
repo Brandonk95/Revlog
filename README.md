@@ -34,6 +34,8 @@ docker compose up -d --build      # http://<host>:8080
 
 Data is stored in `/DATA/AppData/revlog/pb_data`. The bundled `watchtower` container checks for a new image every 300 seconds and restarts Revlog when it finds one. It is scoped to Revlog only and won't touch your other apps.
 
+Open tabs check `/version.json` every 5 minutes. When a new build is live they show a small **Update ready** card with a Reload button. After an update, signed-in users get a one-time **What's new** card. To write those notes, bump `version` in `package.json` and add an entry to `src/lib/changelog.js`.
+
 ## Develop
 
 ```bash
@@ -51,6 +53,7 @@ Use `PB_URL=http://host:port npm run dev` to point the dev server at a different
 | `pb_migrations/` | Collections, fields and per-user API rules |
 | `src/lib/store.jsx` | Auth and data layer (`useAuth()`, `useData()`) on the PocketBase SDK |
 | `src/lib/status.js` | Interval and status logic (on track / due soon / overdue) |
-| `src/lib/files.js` | Receipt upload prep and signed file URLs |
+| `src/lib/files.js` | Receipt and photo upload prep and signed file URLs |
+| `src/lib/changelog.js` | "What's new" notes shown after an update |
 | `src/pages/` | Sign-in, garage, quick logger, build sheet, machine tabs, receipts, schedules, settings |
 | `docker/entrypoint.sh` | Runs migrations, optionally creates the admin, starts PocketBase |
