@@ -9,11 +9,13 @@ import NumInput, { formatTyping } from '../components/NumInput.jsx';
 import { AttachReceipt, ReceiptChips } from '../components/Receipts.jsx';
 import { chipsFor, defaultInterval, ENTRY_TYPES, PRIORITIES, UPGRADE_CATEGORIES } from '../lib/defaults.js';
 import { fmtReading, fmtReadingUnit, fmtShortDate, parseNum, todayISO, UNITS } from '../lib/format.js';
-import { previewNextDue } from '../lib/status.js';
+import { isActive, previewNextDue } from '../lib/status.js';
 import { useData } from '../lib/store.jsx';
 
 export default function LogEntry() {
-  const { machines, schedules, entries, upgrades, addEntry } = useData();
+  const { machines: allMachines, schedules, entries, upgrades, addEntry } = useData();
+  // Only machines in use can be logged against; sold and archived ones are history.
+  const machines = allMachines.filter(isActive);
   const [params] = useSearchParams();
   const navigate = useNavigate();
 

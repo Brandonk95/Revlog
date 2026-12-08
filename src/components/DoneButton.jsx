@@ -13,6 +13,8 @@ export default function DoneButton({ schedule, machine, compact }) {
   const { addEntry, deleteEntry, saveSchedule } = useData();
   const [state, setState] = useState('idle'); // idle | busy | done
 
+  if (machine.retired) return null; // nothing is due on a sold or archived machine
+
   async function run(e) {
     e.preventDefault();
     e.stopPropagation();

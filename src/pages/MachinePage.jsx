@@ -5,6 +5,7 @@ import DoneButton from '../components/DoneButton.jsx';
 import ExportMenu from '../components/ExportMenu.jsx';
 import Icon from '../components/Icon.jsx';
 import MachinePhoto from '../components/MachinePhoto.jsx';
+import { RetireDialog, RetiredBanner } from '../components/Retire.jsx';
 import NumInput from '../components/NumInput.jsx';
 import { AttachReceipt } from '../components/Receipts.jsx';
 import { confirmDelete, Dialog, ProgressBar, StatusPill, useToast } from '../components/ui.jsx';
@@ -22,6 +23,7 @@ export default function MachinePage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [toast, showToast] = useToast();
+  const [retiring, setRetiring] = useState(false);
 
   // Show the "saved" message passed from the quick logger, then clear it.
   useEffect(() => {
@@ -68,12 +70,20 @@ export default function MachinePage() {
                 { label: 'Parts (CSV)', hint: 'Installed and planned', run: () => exportPartsCsv(data.upgrades.filter((u) => u.machine === machine.id), data.machines, machine.name) },
               ]}
             />
-            <Link className="btn primary" to={`/log/new?machine=${machine.id}${onUpgrades ? '&type=Upgrade' : ''}`}>
-              <Icon name="plus" size={16} width={2.5} />
-              {onUpgrades ? 'Add upgrade' : 'Log entry'}
-            </Link>
+            {!machine.retired && (
+              <>
+                <button type="button" className="btn" onClick={() => setRetiring(true)}>
+                  Sold or archive
+                </button>
+                <Link className="btn primary" to={`/log/new?machine=${machine.id}${onUpgrades ? '&type=Upgrade' : ''}`}>
+                  <Icon name="plus" size={16} width={2.5} />
+                  {onUpgrades ? 'Add upgrade' : 'Log entry'}
+                </Link>
+              </>
+            )}
           </div>
         </div>
+        {machine.retired && <RetiredBanner machine={machine} />}
         <div role="tablist" aria-label="Machine sections" className="tabs">
           {[
             ['log', 'Service log'],
@@ -89,6 +99,7 @@ export default function MachinePage() {
       </div>
       <Outlet context={{ machine, showToast }} />
       {toast}
+      {retiring && <RetireDialog machine={machine} onClose={() => setRetiring(false)} />}
     </div>
   );
 }

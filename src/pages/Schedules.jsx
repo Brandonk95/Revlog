@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import DoneButton from '../components/DoneButton.jsx';
 import { ProgressBar, StatusPill } from '../components/ui.jsx';
-import { machineSchedules } from '../lib/status.js';
+import { isActive, machineSchedules } from '../lib/status.js';
 import { useData } from '../lib/store.jsx';
 
 export default function Schedules() {
   const { machines, schedules } = useData();
   const all = machines
+    .filter(isActive)
     .flatMap((m) => machineSchedules(m, schedules).map((s) => ({ ...s, machine: m })))
     .sort((a, b) => b.urgency - a.urgency);
   const counts = { over: 0, soon: 0, ok: 0 };

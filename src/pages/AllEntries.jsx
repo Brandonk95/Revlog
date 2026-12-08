@@ -34,6 +34,7 @@ export default function AllEntries() {
               {machines.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
+                  {m.retired ? ` (${m.retired})` : ''}
                 </option>
               ))}
             </select>

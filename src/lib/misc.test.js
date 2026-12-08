@@ -59,3 +59,12 @@ describe('guided setup', () => {
     expect(defaultUnitFor('Truck')).toBe('mi');
   });
 });
+
+describe('isActive', () => {
+  it('treats only unretired machines as active', async () => {
+    const { isActive } = await import('./status.js');
+    expect(isActive({ retired: null })).toBe(true);
+    expect(isActive({ retired: 'sold' })).toBe(false);
+    expect(isActive({ retired: 'archived' })).toBe(false);
+  });
+});

@@ -8,6 +8,9 @@
 
 import { addMonths, daysBetween, fmtMonthYear, fmtReading, parseDate } from './format.js';
 
+/** Sold and archived machines keep their history but leave the active garage. */
+export const isActive = (machine) => !machine?.retired;
+
 export const STATUS = {
   ok: { label: 'On track', rank: 0 },
   soon: { label: 'Due soon', rank: 1 },

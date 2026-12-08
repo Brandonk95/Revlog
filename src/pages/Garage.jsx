@@ -6,13 +6,19 @@ import MachinePhoto from '../components/MachinePhoto.jsx';
 import EntriesTable, { entryTitle } from '../components/EntriesTable.jsx';
 import Icon from '../components/Icon.jsx';
 import { ProgressBar, Stat, StatusPill } from '../components/ui.jsx';
-import { fmtMoney, fmtReading } from '../lib/format.js';
-import { machineSchedules, nextForMachine } from '../lib/status.js';
+import { fmtMoney, fmtReading, fmtShortDate } from '../lib/format.js';
+import { isActive, machineSchedules, nextForMachine } from '../lib/status.js';
 import { needsSetup } from '../lib/setup.js';
 import { useAuth, useData } from '../lib/store.jsx';
 
 export default function Garage() {
-  const { machines, schedules, entries, upgrades, loadSample } = useData();
+  const { machines: allMachines, schedules, entries, upgrades, loadSample } = useData();
+  // Sold and archived machines get their own list; everything else is about machines in use.
+  const machines = useMemo(() => allMachines.filter(isActive), [allMachines]);
+  const retired = useMemo(
+    () => allMachines.filter((m) => !isActive(m)).sort((a, b) => (b.retired_date || '').localeCompare(a.retired_date || '')),
+    [allMachines],
+  );
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [loadingSample, setLoadingSample] = useState(false);
@@ -45,23 +51,25 @@ export default function Garage() {
   const q = query.trim().toLowerCase();
   const search = q
     ? {
-        machines: machines.filter((m) => `${m.name} ${m.kind} ${m.engine}`.toLowerCase().includes(q)),
+        machines: allMachines.filter((m) => `${m.name} ${m.kind} ${m.engine}`.toLowerCase().includes(q)),
         entries: sorted.filter((e) => `${entryTitle(e)} ${e.notes} ${(e.receipts || []).map((r) => r.name).join(' ')}`.toLowerCase().includes(q)),
         parts: upgrades.filter((u) => `${u.part} ${u.brand} ${u.category}`.toLowerCase().includes(q)),
       }
     : null;
   const visibleCards = search ? cards.filter((c) => search.machines.includes(c.machine) || q.length === 0) : cards;
+  const visibleRetired = search ? retired.filter((m) => search.machines.includes(m)) : retired;
 
   const summary = [
     `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}`,
     overdue ? `${overdue} overdue` : null,
     soon ? `${soon} due soon` : null,
+    retired.length ? `${retired.length} sold or archived` : null,
   ]
     .filter(Boolean)
     .join(' · ');
 
   // Brand-new account, nothing added yet: start the guided setup.
-  if (needsSetup(user, machines)) return <Navigate to="/welcome" replace />;
+  if (needsSetup(user, allMachines)) return <Navigate to="/welcome" replace />;
 
   return (
     <div className="page">
@@ -91,7 +99,7 @@ export default function Garage() {
         </div>
       </header>
 
-      {machines.length === 0 && (
+      {allMachines.length === 0 && (
         <section className="panel" style={{ alignItems: 'flex-start' }}>
           <h2>Welcome to your garage</h2>
           <p className="muted" style={{ margin: 0, maxWidth: 560 }}>
@@ -180,6 +188,29 @@ export default function Garage() {
         )}
       </section>
 
+      {visibleRetired.length > 0 && (
+        <details className="panel retired-list" open={!!search}>
+          <summary>
+            <h2>Sold &amp; archived</h2>
+            <span className="num faint">{visibleRetired.length}</span>
+            <Icon name="chevronDown" size={18} stroke="var(--text-faint)" />
+          </summary>
+          {visibleRetired.map((m) => (
+            <Link key={m.id} to={`/machines/${m.id}`} className="list-row">
+              <MachinePhoto machine={m} thumb="160x160" className="rl-thumb" iconSize={18} />
+              <div className="body">
+                <b style={{ color: 'var(--text)' }}>{m.name}</b>
+                <small>
+                  {m.retired === 'sold' ? 'Sold' : 'Archived'} {fmtShortDate(m.retired_date)}
+                  {m.retired === 'sold' && m.sale_price ? ` · ${fmtMoney(m.sale_price, true)}` : ''}
+                  {` · ${fmtReading(m.current_reading, m.meter_unit)} ${m.meter_unit}`}
+                </small>
+              </div>
+              <span className={`stamp mini ${m.retired}`}>{m.retired === 'sold' ? 'Sold' : 'Archived'}</span>
+            </Link>
+          ))}
+        </details>
+      )}
       {search ? (
         <div className="row-wrap">
           <section className="panel" style={{ flex: '2 1 560px' }}>

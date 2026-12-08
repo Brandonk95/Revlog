@@ -165,3 +165,22 @@ describe('saveMachine photos', () => {
     expect(body).not.toHaveProperty('photo');
   });
 });
+
+describe('sold / archived machines', () => {
+  it('marks a machine sold with its price and final reading, then restores it', async () => {
+    const { result } = await setup();
+    await run(() =>
+      result.current.retireMachine('m1', { retired: 'sold', retired_date: '2026-12-08', sale_price: 18500, retired_note: 'Neighbor', final_reading: 84250 }),
+    );
+    expect(result.current.machines[0]).toMatchObject({ retired: 'sold', retired_date: '2026-12-08', sale_price: 18500, retired_note: 'Neighbor', current_reading: 84250 });
+
+    await run(() => result.current.restoreMachine('m1'));
+    expect(result.current.machines[0]).toMatchObject({ retired: null, retired_date: null, sale_price: null, retired_note: '' });
+  });
+
+  it('archiving ignores a sale price and never lowers the reading', async () => {
+    const { result } = await setup();
+    await run(() => result.current.retireMachine('m1', { retired: 'archived', retired_date: '2026-12-08', sale_price: 500, final_reading: 100 }));
+    expect(result.current.machines[0]).toMatchObject({ retired: 'archived', sale_price: null, current_reading: 84000 });
+  });
+});

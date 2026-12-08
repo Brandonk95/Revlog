@@ -2,6 +2,15 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.4.0',
+    date: '2026-12-08',
+    notes: [
+      'Sold it? Mark a machine sold (with the price) or archived from its page. It moves to “Sold & archived” on your garage and keeps all its history.',
+      'Download the full service history PDF for the buyer right when you mark it sold.',
+      'Changed your mind? Restore puts it back in your garage.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-08',
     notes: [

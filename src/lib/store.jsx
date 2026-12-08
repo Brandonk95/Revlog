@@ -77,6 +77,8 @@ const normalize = {
     id: r.id, name: r.name, kind: r.kind, engine: r.engine, trim: r.trim,
     meter_unit: r.meter_unit, current_reading: r.current_reading || 0, created: r.created,
     photo: photoOf(r),
+    retired: orNull(r.retired), retired_date: orNull(r.retired_date),
+    sale_price: numOrNull(r.sale_price), retired_note: r.retired_note || '',
   }),
   entries: (r) => ({
     id: r.id, machine: r.machine, type: r.type, date: r.date, reading: r.reading, cost: r.cost,
@@ -109,7 +111,7 @@ function pick(obj, keys) {
 }
 
 const FIELDS = {
-  machines: ['name', 'kind', 'engine', 'trim', 'meter_unit', 'current_reading'],
+  machines: ['name', 'kind', 'engine', 'trim', 'meter_unit', 'current_reading', 'retired', 'retired_date', 'sale_price', 'retired_note'],
   entries: ['machine', 'type', 'date', 'reading', 'cost', 'items', 'notes', 'gallons', 'price_per'],
   upgrades: ['machine', 'part', 'brand', 'category', 'status', 'installed_reading', 'installed_date', 'cost', 'est_cost', 'priority', 'entry', 'notes'],
   schedules: ['machine', 'task', 'interval_units', 'interval_months', 'last_done_reading', 'last_done_date'],
@@ -203,6 +205,31 @@ export function DataProvider({ children }) {
   );
 
   const deleteMachine = useCallback((id) => act(() => col('machines').delete(id)), [act]);
+
+  /**
+   * Mark a machine sold or archived. Its history stays; it just leaves the active garage.
+   * A final reading higher than the current one is recorded on the machine.
+   */
+  const retireMachine = useCallback(
+    (id, { retired, retired_date, sale_price, retired_note, final_reading }) =>
+      act(async () => {
+        const machine = data.machines.find((m) => m.id === id);
+        const body = clean('machines', {
+          retired, retired_date, retired_note: retired_note || '',
+          sale_price: retired === 'sold' ? sale_price ?? null : null,
+        });
+        if (final_reading != null && final_reading > (Number(machine?.current_reading) || 0)) body.current_reading = final_reading;
+        await col('machines').update(id, body);
+        return id;
+      }),
+    [act, data.machines],
+  );
+
+  /** Bring a sold or archived machine back into the active garage. */
+  const restoreMachine = useCallback(
+    (id) => act(() => col('machines').update(id, { retired: '', retired_date: '', sale_price: 0, retired_note: '' })),
+    [act],
+  );
 
   // ---- entries --------------------------------------------------------------
   /**
@@ -475,13 +502,13 @@ export function DataProvider({ children }) {
       error,
       clearError: () => setError(null),
       refresh,
-      saveMachine, deleteMachine,
+      saveMachine, deleteMachine, retireMachine, restoreMachine,
       addEntry, updateEntry, deleteEntry, addReceiptsTo, removeReceipt,
       saveUpgrade, deleteUpgrade,
       saveSchedule, deleteSchedule,
       importData, clearAll, loadSample, exportData,
     }),
-    [data, status, error, refresh, saveMachine, deleteMachine, addEntry, updateEntry, deleteEntry, addReceiptsTo, removeReceipt,
+    [data, status, error, refresh, saveMachine, deleteMachine, retireMachine, restoreMachine, addEntry, updateEntry, deleteEntry, addReceiptsTo, removeReceipt,
       saveUpgrade, deleteUpgrade, saveSchedule, deleteSchedule, importData, clearAll, loadSample, exportData],
   );
 
