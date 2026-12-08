@@ -12,6 +12,7 @@ import UpdateNotice from './components/UpdateNotice.jsx';
 import ReceiptsPage from './pages/ReceiptsPage.jsx';
 import Schedules from './pages/Schedules.jsx';
 import Settings from './pages/Settings.jsx';
+import Setup from './pages/Setup.jsx';
 import UpgradesIndex from './pages/UpgradesIndex.jsx';
 import { DataProvider, useAuth } from './lib/store.jsx';
 
@@ -40,6 +41,17 @@ function Screens() {
           element={
             <LoadGate>
               <LogEntry />
+              <ErrorToast />
+            </LoadGate>
+          }
+        />
+
+        {/* Guided setup for new accounts: full screen, no sidebar. */}
+        <Route
+          path="/welcome"
+          element={
+            <LoadGate>
+              <Setup />
               <ErrorToast />
             </LoadGate>
           }

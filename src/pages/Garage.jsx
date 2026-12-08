@@ -1,15 +1,17 @@
-import MachinePhoto from '../components/MachinePhoto.jsx';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import MachinePhoto from '../components/MachinePhoto.jsx';
 import EntriesTable, { entryTitle } from '../components/EntriesTable.jsx';
 import Icon from '../components/Icon.jsx';
 import { ProgressBar, Stat, StatusPill } from '../components/ui.jsx';
 import { fmtMoney, fmtReading } from '../lib/format.js';
 import { machineSchedules, nextForMachine } from '../lib/status.js';
-import { useData } from '../lib/store.jsx';
+import { needsSetup } from '../lib/setup.js';
+import { useAuth, useData } from '../lib/store.jsx';
 
 export default function Garage() {
   const { machines, schedules, entries, upgrades, loadSample } = useData();
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [loadingSample, setLoadingSample] = useState(false);
 
@@ -56,6 +58,9 @@ export default function Garage() {
     .filter(Boolean)
     .join(' · ');
 
+  // Brand-new account, nothing added yet: start the guided setup.
+  if (needsSetup(user, machines)) return <Navigate to="/welcome" replace />;
+
   return (
     <div className="page">
       <header className="page-head">
@@ -93,7 +98,11 @@ export default function Garage() {
             sample garage and clear it from Settings when you’re done.
           </p>
           <div className="actions">
-            <Link className="btn primary" to="/machines/new">
+            <Link className="btn primary setup-cta" to="/welcome">
+              <Icon name="sparkle" size={16} />
+              Guided setup
+            </Link>
+            <Link className="btn" to="/machines/new">
               Add a machine
             </Link>
             <button

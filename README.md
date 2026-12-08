@@ -10,6 +10,8 @@ Each machine uses its own meter (miles, km or engine hours). Service intervals a
 
 Anyone who can reach the server can create an account from the sign-in page. Each user has their own garage, and PocketBase API rules (in `pb_migrations/`) make sure people only ever see their own machines, entries, upgrades, schedules and receipts. Receipts are protected files that need a short-lived token to view.
 
+New accounts land on a guided setup (`/welcome`) that walks through adding a first machine: kind, name, meter and reading, photo, and which services to track. It can be skipped, and it's available again from the empty garage.
+
 To stop new sign-ups, open the admin UI at `/_/`, go to Collections → users → API Rules, and set the Create rule to superusers only.
 
 Password-reset emails need SMTP. Set it up in the admin UI under Settings → Mail settings.
