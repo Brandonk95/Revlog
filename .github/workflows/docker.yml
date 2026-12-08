@@ -1,4 +1,4 @@
-# Builds the Revlog image for amd64 + arm64 and pushes it to GitHub Container Registry
+# Runs the tests, then builds the Revlog image for amd64 + arm64 and pushes it to GitHub Container Registry
 # as ghcr.io/<owner>/revlog:latest on every push to main. The CasaOS install's
 # watchtower picks up the new image within 5 minutes.
 name: Docker image
@@ -13,7 +13,20 @@ permissions:
   packages: write
 
 jobs:
+  # Tests gate the image: a failing test means nothing gets deployed.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import DoneButton from '../components/DoneButton.jsx';
 import { ProgressBar, StatusPill } from '../components/ui.jsx';
 import { machineSchedules } from '../lib/status.js';
 import { useData } from '../lib/store.jsx';
@@ -34,6 +35,9 @@ export default function Schedules() {
                   <th>Status</th>
                   <th style={{ width: '25%' }}>Progress</th>
                   <th className="r">Due</th>
+                  <th className="r">
+                    <span className="sr-only">Mark done</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -52,6 +56,9 @@ export default function Schedules() {
                       <ProgressBar pct={s.pct} status={s.status} />
                     </td>
                     <td className={`r num nowrap t-${s.status}`}>{s.when}</td>
+                    <td className="r">
+                      <DoneButton schedule={s.schedule} machine={s.machine} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

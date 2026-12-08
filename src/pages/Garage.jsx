@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import CountUp from '../components/CountUp.jsx';
+import DoneButton from '../components/DoneButton.jsx';
 import MachinePhoto from '../components/MachinePhoto.jsx';
 import EntriesTable, { entryTitle } from '../components/EntriesTable.jsx';
 import Icon from '../components/Icon.jsx';
@@ -219,16 +220,17 @@ export default function Garage() {
             </div>
             {comingUp.length === 0 && <div className="empty">Nothing scheduled.</div>}
             {comingUp.map((d) => (
-              <Link key={d.schedule.id} to={`/machines/${d.machine.id}/schedule`} className="list-row">
+              <div key={d.schedule.id} className="list-row">
                 <div className={`dot bg-${d.status}`} />
-                <div className="body">
+                <Link to={`/machines/${d.machine.id}/schedule`} className="body">
                   <b style={{ color: 'var(--text)' }}>{d.schedule.task}</b>
                   <small>{d.machine.name}</small>
-                </div>
+                </Link>
                 <span className={`num t-${d.status}`} style={{ fontSize: 13 }}>
                   {d.when}
                 </span>
-              </Link>
+                <DoneButton schedule={d.schedule} machine={d.machine} compact />
+              </div>
             ))}
           </section>
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import EntriesTable from '../components/EntriesTable.jsx';
+import DoneButton from '../components/DoneButton.jsx';
 import ExportMenu from '../components/ExportMenu.jsx';
 import Icon from '../components/Icon.jsx';
 import MachinePhoto from '../components/MachinePhoto.jsx';
@@ -185,7 +186,8 @@ export function MachineSchedule() {
                   </td>
                   <td className={`r num nowrap t-${s.status}`}>{s.when}</td>
                   <td className="r nowrap">
-                    <button type="button" className="link-btn" onClick={() => setEditing(s.schedule)}>
+                    <DoneButton schedule={s.schedule} machine={machine} />
+                    <button type="button" className="link-btn" style={{ marginLeft: 14 }} onClick={() => setEditing(s.schedule)}>
                       Edit
                     </button>
                     <button

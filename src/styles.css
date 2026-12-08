@@ -867,6 +867,35 @@ table.data tbody tr:nth-child(n + 9) { animation-delay: 0.42s; }
 /* auth page */
 .auth-card { animation: pop-up 0.6s var(--spring) backwards; }
 
+/* ---------- one-tap "Done" on schedules ---------- */
+.done-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: transform 0.15s var(--spring), background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s;
+}
+.done-btn.compact { width: 32px; padding: 0; justify-content: center; flex-shrink: 0; }
+.done-ico {
+  width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border-strong); color: transparent; transition: all 0.25s var(--spring);
+}
+.done-btn.compact .done-ico { border: 0; color: var(--text-faint); }
+.done-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.done-btn:hover .done-ico { border-color: var(--accent); color: var(--accent); }
+.done-btn:active:not(:disabled) { transform: scale(0.92); }
+.done-btn.busy { opacity: 0.7; cursor: progress; }
+.done-btn.busy .done-ico { border-color: var(--accent) transparent var(--accent) transparent; animation: spin 0.7s linear infinite; }
+.done-btn.done { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); animation: done-pop 0.45s var(--spring); box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.5); }
+.done-btn.done .done-ico { border-color: var(--accent-ink); background: var(--accent-ink); color: var(--accent); transform: rotate(360deg); }
+.done-btn.done.compact .done-ico { background: transparent; color: var(--accent-ink); }
+@keyframes done-pop { 40% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(245, 165, 36, 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.list-row .body { color: inherit; }
+.toast-action {
+  margin-left: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-3);
+  color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.toast-action:hover { border-color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;

@@ -8,6 +8,7 @@ import LogEntry from './pages/LogEntry.jsx';
 import MachineForm from './pages/MachineForm.jsx';
 import MachinePage, { MachineEntries, MachineReceipts, MachineSchedule } from './pages/MachinePage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Toaster from './components/Toaster.jsx';
 import UpdateNotice from './components/UpdateNotice.jsx';
 import ReceiptsPage from './pages/ReceiptsPage.jsx';
 import Schedules from './pages/Schedules.jsx';
@@ -21,6 +22,7 @@ export default function App() {
     <>
       <Screens />
       <UpdateNotice />
+      <Toaster />
     </>
   );
 }

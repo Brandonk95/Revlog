@@ -2,6 +2,15 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.3.0',
+    date: '2026-12-08',
+    notes: [
+      'Mark a job done in one tap from Schedules, a machine’s Schedule tab, or Coming up on your garage. Changed your mind? Hit Undo.',
+      'Your data is now backed up every night, keeping the last 7 days.',
+      'A livelier look: things slide, count up and pop as you use them.',
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-08',
     notes: [

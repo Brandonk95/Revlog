@@ -48,6 +48,18 @@ npm run dev                     # http://localhost:5173, proxies /api to :8080
 
 Use `PB_URL=http://host:port npm run dev` to point the dev server at a different PocketBase.
 
+## Tests
+
+```
+npm test
+```
+
+Vitest covers the formatting, the "whichever comes first" schedule math, default intervals, and the data layer's side effects (readings, schedules, parts, Done/Undo, photos) against an in-memory stand-in for PocketBase. CI runs them before every image build, so a failing test means nothing gets deployed.
+
+## Backups
+
+PocketBase backs up the database and files every night at 03:00, keeping the last 7. You can change this in the admin UI (`/_/`) under Settings → Backups. The zips are stored in `pb_data/backups` on the same volume as your data (`/DATA/AppData/revlog/pb_data` on CasaOS). Copy them somewhere else now and then, or point backups at S3-compatible storage on that same settings page.
+
 ## Layout
 
 | Path | What |
