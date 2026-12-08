@@ -280,6 +280,78 @@ export function DataProvider({ children }) {
     [act, data.machines, data.schedules],
   );
 
+  /**
+   * Edit an entry. Keeps the rest of the garage consistent:
+   *  - a higher reading bumps the machine's current reading
+   *  - schedules for the jobs on it follow the latest service entry for that job
+   *  - a part installed by this entry gets the new date, reading and cost
+   * `receipts` is the full new list: pending ones are uploaded, missing saved ones removed.
+   */
+  const updateEntry = useCallback(
+    (id, patch, receipts) =>
+      act(async () => {
+        const old = data.entries.find((e) => e.id === id);
+        if (!old) throw new Error('Entry not found');
+        const machine = data.machines.find((m) => m.id === old.machine);
+        const next = { ...old, ...patch };
+
+        const body = clean('entries', patch);
+        delete body.machine;
+        delete body.type;
+        if (receipts) {
+          const keep = new Set(receipts.filter((r) => !r.file).map((r) => r.id));
+          const removed = (old.receipts || []).filter((r) => !keep.has(r.id)).map((r) => r.id);
+          const added = filesOf(receipts);
+          if (removed.length) body['receipts-'] = removed;
+          if (added.length) body['receipts+'] = added;
+        }
+        await col('entries').update(id, body);
+
+        if (machine && Number(next.reading) > (Number(machine.current_reading) || 0)) {
+          await col('machines').update(machine.id, { current_reading: Number(next.reading) });
+        }
+
+        if (old.type === 'Service' && machine) {
+          const entries = data.entries.map((e) => (e.id === id ? next : e));
+          const tasks = new Set([...(old.items || []), ...(next.items || [])].map((t) => t.toLowerCase()));
+          for (const task of tasks) {
+            const schedule = data.schedules.find((s) => s.machine === machine.id && s.task.toLowerCase() === task);
+            const latest = entries
+              .filter((e) => e.machine === machine.id && e.type === 'Service' && e.items.some((t) => t.toLowerCase() === task))
+              .sort((a, b) => b.date.localeCompare(a.date) || b.reading - a.reading)[0];
+            if (!schedule) {
+              if (latest?.id === id) {
+                const name = next.items.find((t) => t.toLowerCase() === task) || task;
+                await col('schedules').create(
+                  clean('schedules', {
+                    machine: machine.id, task: name,
+                    ...defaultInterval(name, machine.meter_unit),
+                    last_done_reading: next.reading, last_done_date: next.date,
+                  }),
+                );
+              }
+              continue;
+            }
+            // Only touch schedules this entry drove before, or drives now; leave manual ones alone.
+            const wasFromOld = schedule.last_done_date === old.date && Number(schedule.last_done_reading) === Number(old.reading);
+            if (latest && (wasFromOld || latest.id === id)) {
+              await col('schedules').update(schedule.id, { last_done_reading: latest.reading, last_done_date: latest.date });
+            }
+          }
+        }
+
+        const part = data.upgrades.find((u) => u.entry === id);
+        if (part) {
+          await col('upgrades').update(
+            part.id,
+            clean('upgrades', { installed_date: next.date, installed_reading: next.reading, cost: next.cost }),
+          );
+        }
+        return id;
+      }),
+    [act, data.entries, data.machines, data.schedules, data.upgrades],
+  );
+
   // Deleting an entry also deletes an upgrade it installed (cascade in the schema).
   const deleteEntry = useCallback((id) => act(() => col('entries').delete(id)), [act]);
 
@@ -294,14 +366,31 @@ export function DataProvider({ children }) {
   );
 
   // ---- upgrades -------------------------------------------------------------
+  /** Create or edit a part. An installed part that came from a log entry keeps that entry in sync. */
   const saveUpgrade = useCallback(
     (u) =>
       act(async () => {
         const body = clean('upgrades', u);
-        const rec = u.id ? await col('upgrades').update(u.id, body) : await col('upgrades').create(body);
+        if (!u.id) return (await col('upgrades').create(body)).id;
+        delete body.machine;
+        delete body.entry;
+        const rec = await col('upgrades').update(u.id, body);
+        const old = data.upgrades.find((x) => x.id === u.id);
+        if (old?.entry && u.status === 'installed') {
+          await col('entries').update(
+            old.entry,
+            clean('entries', {
+              date: u.installed_date, reading: u.installed_reading, cost: u.cost, items: [u.part],
+            }),
+          );
+          const machine = data.machines.find((m) => m.id === old.machine);
+          if (machine && Number(u.installed_reading) > (Number(machine.current_reading) || 0)) {
+            await col('machines').update(machine.id, { current_reading: Number(u.installed_reading) });
+          }
+        }
         return rec.id;
       }),
-    [act],
+    [act, data.upgrades, data.machines],
   );
   const deleteUpgrade = useCallback((id) => act(() => col('upgrades').delete(id)), [act]);
 
@@ -383,12 +472,12 @@ export function DataProvider({ children }) {
       clearError: () => setError(null),
       refresh,
       saveMachine, deleteMachine,
-      addEntry, deleteEntry, addReceiptsTo, removeReceipt,
+      addEntry, updateEntry, deleteEntry, addReceiptsTo, removeReceipt,
       saveUpgrade, deleteUpgrade,
       saveSchedule, deleteSchedule,
       importData, clearAll, loadSample, exportData,
     }),
-    [data, status, error, refresh, saveMachine, deleteMachine, addEntry, deleteEntry, addReceiptsTo, removeReceipt,
+    [data, status, error, refresh, saveMachine, deleteMachine, addEntry, updateEntry, deleteEntry, addReceiptsTo, removeReceipt,
       saveUpgrade, deleteUpgrade, saveSchedule, deleteSchedule, importData, clearAll, loadSample, exportData],
   );
 

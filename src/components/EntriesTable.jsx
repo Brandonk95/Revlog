@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { EntryDialog } from './EditDialogs.jsx';
 import { fmtMoney, fmtReadingUnit, fmtShortDate } from '../lib/format.js';
 import { ReceiptChips } from './Receipts.jsx';
 import { confirmDelete } from './ui.jsx';
@@ -19,6 +21,7 @@ export function entryTitle(e) {
  * expanded: show notes + receipts under each entry.
  */
 export default function EntriesTable({ entries, machines, showMachine = true, onDelete, onAddReceipt, expanded }) {
+  const [editing, setEditing] = useState(null);
   const byId = Object.fromEntries(machines.map((m) => [m.id, m]));
   if (!entries.length) return <div className="empty">No entries yet.</div>;
   return (
@@ -62,6 +65,9 @@ export default function EntriesTable({ entries, machines, showMachine = true, on
                 {onDelete && (
                   <td className="r nowrap">
                     {onAddReceipt && onAddReceipt(e)}
+                    <button type="button" className="link-btn" style={{ marginLeft: 12 }} onClick={() => setEditing(e)}>
+                      Edit
+                    </button>
                     <button
                       type="button"
                       className="link-btn"
@@ -77,6 +83,7 @@ export default function EntriesTable({ entries, machines, showMachine = true, on
           })}
         </tbody>
       </table>
+      {editing && <EntryDialog entry={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }

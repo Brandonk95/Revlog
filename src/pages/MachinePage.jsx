@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import EntriesTable from '../components/EntriesTable.jsx';
+import ExportMenu from '../components/ExportMenu.jsx';
 import Icon from '../components/Icon.jsx';
+import NumInput from '../components/NumInput.jsx';
 import { AttachReceipt } from '../components/Receipts.jsx';
 import { confirmDelete, Dialog, ProgressBar, StatusPill, useToast } from '../components/ui.jsx';
-import { fmtReadingUnit, fmtShortDate, parseNum, todayISO } from '../lib/format.js';
+import { exportBuildSheetPdf, exportEntriesCsv, exportPartsCsv, exportServiceHistoryPdf } from '../lib/export.js';
+import { fmtReading, fmtReadingUnit, fmtShortDate, parseNum, todayISO, UNITS } from '../lib/format.js';
 import { machineSchedules } from '../lib/status.js';
 import { useData, useMachine } from '../lib/store.jsx';
 import NotFound from './NotFound.jsx';
@@ -13,6 +16,7 @@ import { ReceiptGrid, receiptsFor } from './ReceiptsPage.jsx';
 export default function MachinePage() {
   const { id } = useParams();
   const machine = useMachine(id);
+  const data = useData();
   const location = useLocation();
   const navigate = useNavigate();
   const [toast, showToast] = useToast();
@@ -51,11 +55,14 @@ export default function MachinePage() {
             <Link className="btn" to={`/machines/${machine.id}/edit`}>
               Edit machine
             </Link>
-            {onUpgrades && (
-              <button type="button" className="btn" onClick={() => window.print()}>
-                Export PDF
-              </button>
-            )}
+            <ExportMenu
+              items={[
+                { label: 'Service history (PDF)', hint: 'Intervals and every log entry', run: () => exportServiceHistoryPdf(machine, data) },
+                { label: 'Build sheet (PDF)', hint: 'Installed and planned parts', run: () => exportBuildSheetPdf(machine, data) },
+                { label: 'Entries (CSV)', hint: 'For a spreadsheet', run: () => exportEntriesCsv(data.entries.filter((e) => e.machine === machine.id), data.machines, machine.name) },
+                { label: 'Parts (CSV)', hint: 'Installed and planned', run: () => exportPartsCsv(data.upgrades.filter((u) => u.machine === machine.id), data.machines, machine.name) },
+              ]}
+            />
             <Link className="btn primary" to={`/log/new?machine=${machine.id}${onUpgrades ? '&type=Upgrade' : ''}`}>
               <Icon name="plus" size={16} width={2.5} />
               {onUpgrades ? 'Add upgrade' : 'Log entry'}
@@ -210,8 +217,9 @@ export function MachineSchedule() {
 function ScheduleDialog({ schedule, unit, onClose, onSave }) {
   const [f, setF] = useState({
     ...schedule,
-    interval_units: schedule.interval_units ?? '',
+    interval_units: schedule.interval_units != null ? fmtReading(schedule.interval_units, unit) : '',
     interval_months: schedule.interval_months ?? '',
+    last_done_reading: schedule.last_done_reading != null ? fmtReading(schedule.last_done_reading, unit) : '',
   });
   const [error, setError] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -239,17 +247,17 @@ function ScheduleDialog({ schedule, unit, onClose, onSave }) {
         <div className="grid-2">
           <label className="field">
             <span>Every ({unit})</span>
-            <input className="num" inputMode="decimal" value={f.interval_units} onChange={set('interval_units')} placeholder="—" />
+            <NumInput decimals={UNITS[unit].decimals} value={f.interval_units} onChange={(v) => setF({ ...f, interval_units: v })} placeholder="—" />
           </label>
           <label className="field">
             <span>Or every (months)</span>
-            <input className="num" inputMode="numeric" value={f.interval_months} onChange={set('interval_months')} placeholder="—" />
+            <NumInput decimals={0} value={f.interval_months} onChange={(v) => setF({ ...f, interval_months: v })} placeholder="—" />
           </label>
         </div>
         <div className="grid-2">
           <label className="field">
             <span>Last done at ({unit})</span>
-            <input className="num" inputMode="decimal" value={f.last_done_reading} onChange={set('last_done_reading')} />
+            <NumInput decimals={UNITS[unit].decimals} value={f.last_done_reading} onChange={(v) => setF({ ...f, last_done_reading: v })} />
           </label>
           <label className="field">
             <span>Last done on</span>

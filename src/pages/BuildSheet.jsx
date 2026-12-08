@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { AttachReceipt, ReceiptChips } from '../components/Receipts.jsx';
-import { confirmDelete, Dialog, ProgressBar, Stat } from '../components/ui.jsx';
-import { CATEGORY_COLORS, PRIORITIES, UPGRADE_CATEGORIES } from '../lib/defaults.js';
-import { fmtMoney, fmtReadingUnit, fmtShortDate, parseNum } from '../lib/format.js';
+import { UpgradeDialog } from '../components/EditDialogs.jsx';
+import { confirmDelete, ProgressBar, Stat } from '../components/ui.jsx';
+import { CATEGORY_COLORS } from '../lib/defaults.js';
+import { fmtMoney, fmtReadingUnit, fmtShortDate } from '../lib/format.js';
 import { useData } from '../lib/store.jsx';
 
 const PRIO_ORDER = { High: 0, Medium: 1, Low: 2 };
@@ -13,8 +14,8 @@ const PRIO_COLOR = { High: 'var(--accent)', Medium: 'var(--text-2)', Low: 'var(-
 
 export default function BuildSheet() {
   const { machine } = useOutletContext();
-  const { upgrades, saveUpgrade, deleteUpgrade, addReceiptsTo, removeReceipt } = useData();
-  const [adding, setAdding] = useState(false);
+  const { upgrades, deleteUpgrade, addReceiptsTo, removeReceipt } = useData();
+  const [editing, setEditing] = useState(null); // 'new' or an upgrade
 
   const mine = upgrades.filter((u) => u.machine === machine.id);
   const installed = mine
@@ -100,6 +101,9 @@ export default function BuildSheet() {
                         <td className="r num">{fmtMoney(u.cost, true)}</td>
                         <td className="r nowrap no-print">
                           <AttachReceipt compact label="Receipt" onAdded={(saved) => addReceiptsTo('upgrades', u.id, saved)} />
+                          <button type="button" className="link-btn" style={{ marginLeft: 12 }} onClick={() => setEditing(u)}>
+                            Edit
+                          </button>
                           <button
                             type="button"
                             className="link-btn"
@@ -136,7 +140,7 @@ export default function BuildSheet() {
           <section className="panel" style={{ gap: 4 }}>
             <div className="panel-head" style={{ marginBottom: 8 }}>
               <h2>Planned</h2>
-              <button type="button" className="btn small no-print" onClick={() => setAdding(true)}>
+              <button type="button" className="btn small no-print" onClick={() => setEditing('new')}>
                 <Icon name="plus" size={14} /> Add
               </button>
             </div>
@@ -151,6 +155,9 @@ export default function BuildSheet() {
                   est {fmtMoney(u.est_cost, true)}
                 </span>
                 <span className="no-print" style={{ display: 'flex', gap: 4 }}>
+                  <button type="button" className="icon-btn" title="Edit" aria-label={`Edit ${u.part}`} onClick={() => setEditing(u)}>
+                    <Icon name="edit" size={16} />
+                  </button>
                   <Link to={`/log/new?upgrade=${u.id}`} className="icon-btn" title="Mark installed" aria-label={`Mark ${u.part} installed`}>
                     <Icon name="check" size={16} />
                   </Link>
@@ -164,73 +171,9 @@ export default function BuildSheet() {
         </div>
       </div>
 
-      {adding && (
-        <PlannedDialog
-          onClose={() => setAdding(false)}
-          onSave={(p) => {
-            saveUpgrade({ ...p, machine: machine.id, status: 'planned', installed_reading: null, installed_date: null, cost: null });
-            setAdding(false);
-          }}
-        />
+      {editing && (
+        <UpgradeDialog upgrade={editing === 'new' ? null : editing} machine={machine} onClose={() => setEditing(null)} />
       )}
     </>
-  );
-}
-
-function PlannedDialog({ onClose, onSave }) {
-  const [f, setF] = useState({ part: '', brand: '', category: UPGRADE_CATEGORIES[0], est_cost: '', priority: 'Medium' });
-  const [error, setError] = useState('');
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  function submit(e) {
-    e.preventDefault();
-    if (!f.part.trim()) return setError('Name the part.');
-    onSave({ ...f, part: f.part.trim(), est_cost: parseNum(f.est_cost) });
-  }
-  return (
-    <Dialog title="Plan a part" onClose={onClose}>
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label className="field">
-          <span>Part</span>
-          <input autoFocus value={f.part} onChange={set('part')} placeholder="e.g. Rock sliders" />
-        </label>
-        <div className="grid-2">
-          <label className="field">
-            <span>Brand</span>
-            <input value={f.brand} onChange={set('brand')} placeholder="Optional" />
-          </label>
-          <label className="field">
-            <span>Category</span>
-            <select value={f.category} onChange={set('category')}>
-              {UPGRADE_CATEGORIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="grid-2">
-          <label className="field">
-            <span>Price estimate</span>
-            <input className="num" inputMode="decimal" placeholder="$0" value={f.est_cost} onChange={set('est_cost')} />
-          </label>
-          <label className="field">
-            <span>Priority</span>
-            <select value={f.priority} onChange={set('priority')}>
-              {PRIORITIES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {error && <div className="form-error">{error}</div>}
-        <div className="actions" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="btn primary">
-            Add to plan
-          </button>
-        </div>
-      </form>
-    </Dialog>
   );
 }

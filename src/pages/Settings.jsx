@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useToast } from '../components/ui.jsx';
+import { exportEntriesCsv, exportPartsCsv } from '../lib/export.js';
 import { errorMessage } from '../lib/pb.js';
 import { useAuth, useData } from '../lib/store.jsx';
 
@@ -16,7 +17,7 @@ function readPhase1() {
 
 export default function Settings() {
   const { user, updateName, changePassword, logout } = useAuth();
-  const { machines, exportData, importData, loadSample, clearAll } = useData();
+  const { machines, entries, upgrades, exportData, importData, loadSample, clearAll } = useData();
   const [name, setName] = useState(user?.name || '');
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -162,7 +163,7 @@ export default function Settings() {
       )}
 
       <section className="panel">
-        <h2>Backup</h2>
+        <h2>Backup and export</h2>
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>
           Download machines, entries, upgrades and schedules as JSON. Receipt files stay on the server; back up the
           server’s data folder to keep those.
@@ -170,6 +171,12 @@ export default function Settings() {
         <div className="actions">
           <button type="button" className="btn" onClick={download}>
             Download backup
+          </button>
+          <button type="button" className="btn" disabled={entries.length === 0} onClick={() => exportEntriesCsv(entries, machines)}>
+            All entries (CSV)
+          </button>
+          <button type="button" className="btn" disabled={upgrades.length === 0} onClick={() => exportPartsCsv(upgrades, machines)}>
+            All parts (CSV)
           </button>
           <button type="button" className="btn" disabled={!!busy} onClick={() => fileRef.current.click()}>
             {busy === 'import' ? 'Importing…' : 'Import backup'}

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { confirmDelete } from '../components/ui.jsx';
 import { MACHINE_KINDS } from '../lib/defaults.js';
-import { parseNum, UNITS } from '../lib/format.js';
+import NumInput from '../components/NumInput.jsx';
+import { fmtReading, parseNum, UNITS } from '../lib/format.js';
 import { useData, useMachine } from '../lib/store.jsx';
 import NotFound from './NotFound.jsx';
 
@@ -12,7 +13,9 @@ export default function MachineForm() {
   const { saveMachine, deleteMachine } = useData();
   const navigate = useNavigate();
   const [f, setF] = useState(
-    existing || { name: '', kind: 'Truck', engine: '', trim: '', meter_unit: 'mi', current_reading: '' },
+    existing
+      ? { ...existing, current_reading: fmtReading(existing.current_reading, existing.meter_unit) }
+      : { name: '', kind: 'Truck', engine: '', trim: '', meter_unit: 'mi', current_reading: '' },
   );
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -84,7 +87,13 @@ export default function MachineForm() {
           <span>
             Current {UNITS[f.meter_unit].meter.toLowerCase()} reading ({f.meter_unit})
           </span>
-          <input className="num big" inputMode="decimal" value={f.current_reading} onChange={set('current_reading')} placeholder="0" />
+          <NumInput
+            className="num big"
+            decimals={UNITS[f.meter_unit].decimals}
+            value={f.current_reading}
+            onChange={(v) => setF({ ...f, current_reading: v })}
+            placeholder="0"
+          />
         </label>
 
         {error && (

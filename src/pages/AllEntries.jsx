@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import EntriesTable from '../components/EntriesTable.jsx';
 import Icon from '../components/Icon.jsx';
 import { ENTRY_TYPES } from '../lib/defaults.js';
+import { exportEntriesCsv } from '../lib/export.js';
 import { fmtMoney } from '../lib/format.js';
 import { useData } from '../lib/store.jsx';
 
@@ -46,6 +47,14 @@ export default function AllEntries() {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="btn"
+            disabled={list.length === 0}
+            onClick={() => exportEntriesCsv(list, machines, machines.find((m) => m.id === machine)?.name || 'all')}
+          >
+            Export CSV
+          </button>
           <Link className="btn primary" to={`/log/new${machine ? `?machine=${machine}` : ''}`}>
             <Icon name="plus" size={16} width={2.5} />
             Log entry

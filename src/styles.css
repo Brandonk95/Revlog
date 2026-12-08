@@ -359,6 +359,22 @@ table.data .nowrap { white-space: nowrap; }
 
 .toast.error { border-color: #4A2420; background: var(--danger-bg); color: #FFD9D4; }
 
+/* ---------- dropdown menu ---------- */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 260px; padding: 6px;
+  border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; gap: 2px;
+}
+.menu button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; min-height: 44px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--surface-3); }
+.menu button b { font-size: 14px; font-weight: 500; color: var(--text); }
+.menu button small { font-size: 12px; color: var(--text-faint); }
+@media (max-width: 599px) { .menu { left: 0; right: auto; } }
+
 /* ---------- sign in ---------- */
 .auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
 .auth-card {

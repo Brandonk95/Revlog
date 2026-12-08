@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon, { kindIcon } from '../components/Icon.jsx';
+import NumInput, { formatTyping } from '../components/NumInput.jsx';
 import { AttachReceipt, ReceiptChips } from '../components/Receipts.jsx';
 import { chipsFor, defaultInterval, ENTRY_TYPES, PRIORITIES, UPGRADE_CATEGORIES } from '../lib/defaults.js';
 import { fmtReading, fmtReadingUnit, fmtShortDate, parseNum, todayISO, UNITS } from '../lib/format.js';
@@ -31,7 +32,7 @@ export default function LogEntry() {
   const [customOpen, setCustomOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const [extraChips, setExtraChips] = useState([]);
-  const [cost, setCost] = useState(planned?.est_cost != null ? String(planned.est_cost) : '');
+  const [cost, setCost] = useState(planned?.est_cost != null ? formatTyping(String(planned.est_cost)) : '');
   const [costTouched, setCostTouched] = useState(false);
   const [gallons, setGallons] = useState('');
   const [pricePer, setPricePer] = useState('');
@@ -79,7 +80,7 @@ export default function LogEntry() {
   );
 
   const fuelTotal = (parseNum(gallons) || 0) * (parseNum(pricePer) || 0);
-  const shownCost = type === 'Fuel' && !costTouched && fuelTotal ? fuelTotal.toFixed(2) : cost;
+  const shownCost = type === 'Fuel' && !costTouched && fuelTotal ? formatTyping(fuelTotal.toFixed(2)) : cost;
   const readingNum = parseNum(reading);
 
   // "Next oil change set for 89,212 mi or Jun 2027."
@@ -212,12 +213,11 @@ export default function LogEntry() {
               <span>
                 {UNITS[unit].meter} ({unit})
               </span>
-              <input
+              <NumInput
                 className="num big"
-                type="text"
-                inputMode="decimal"
+                decimals={UNITS[unit].decimals}
                 value={reading}
-                onChange={(e) => setReading(e.target.value)}
+                onChange={setReading}
                 onFocus={(e) => e.target.select()}
               />
             </label>
@@ -302,11 +302,11 @@ export default function LogEntry() {
           <div className="grid-2">
             <label className="field">
               <span>{volUnit === 'L' ? 'Liters' : 'Gallons'}</span>
-              <input className="num" type="text" inputMode="decimal" placeholder="0.000" value={gallons} onChange={(e) => setGallons(e.target.value)} />
+              <NumInput decimals={3} placeholder="0.000" value={gallons} onChange={setGallons} />
             </label>
             <label className="field">
               <span>Price / {volUnit}</span>
-              <input className="num" type="text" inputMode="decimal" placeholder="$0.000" value={pricePer} onChange={(e) => setPricePer(e.target.value)} />
+              <NumInput decimals={3} placeholder="$0.000" value={pricePer} onChange={setPricePer} />
             </label>
           </div>
         )}
@@ -314,14 +314,11 @@ export default function LogEntry() {
         <div className="grid-2">
           <label className="field">
             <span>{type === 'Upgrade' && !installed ? 'Estimated cost' : 'Cost'}</span>
-            <input
-              className="num"
-              type="text"
-              inputMode="decimal"
+            <NumInput
               placeholder="$0.00"
               value={shownCost}
-              onChange={(e) => {
-                setCost(e.target.value);
+              onChange={(v) => {
+                setCost(v);
                 setCostTouched(true);
               }}
             />
