@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { STATUS } from '../lib/status.js';
+import CountUp from './CountUp.jsx';
 
 /** Status pill: always a text label, never color alone. */
 export function StatusPill({ status }) {
@@ -12,7 +14,7 @@ export function Stat({ label, children, tone }) {
     <div className="stat">
       <span className="k">{label}</span>
       <span className={`v ${tone ? `t-${tone}` : ''}`} style={tone === 'accent' ? { color: 'var(--accent)' } : undefined}>
-        {children}
+        {typeof children === 'string' || typeof children === 'number' ? <CountUp value={children} /> : children}
       </span>
     </div>
   );
@@ -32,7 +34,8 @@ export function Dialog({ title, onClose, children, className = '' }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  // Portaled to <body> so page entrance animations (transforms) can never trap the fixed backdrop.
+  return createPortal(
     <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`dialog ${className}`} role="dialog" aria-modal="true" aria-label={title}>
         {title && (
@@ -45,7 +48,8 @@ export function Dialog({ title, onClose, children, className = '' }) {
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -57,10 +61,14 @@ export function useToast() {
     const t = setTimeout(() => setMessage(null), 3500);
     return () => clearTimeout(t);
   }, [message]);
-  const node = message ? (
-    <div className="toast" role="status">
+  const node = message ? createPortal(
+    <div className="toast ok" role="status">
+      <span className="toast-check" aria-hidden="true">
+        ✓
+      </span>
       {message}
-    </div>
+    </div>,
+    document.body,
   ) : null;
   return [node, setMessage];
 }

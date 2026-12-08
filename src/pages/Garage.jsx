@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import CountUp from '../components/CountUp.jsx';
 import MachinePhoto from '../components/MachinePhoto.jsx';
 import EntriesTable, { entryTitle } from '../components/EntriesTable.jsx';
 import Icon from '../components/Icon.jsx';
@@ -147,7 +148,9 @@ export default function Garage() {
               <StatusPill status={next?.status} />
             </div>
             <div className="meter">
-              <span className="num">{fmtReading(m.current_reading, m.meter_unit)}</span>
+              <span className="num">
+                <CountUp value={fmtReading(m.current_reading, m.meter_unit)} duration={1100} />
+              </span>
               <span className="unit">{m.meter_unit}</span>
             </div>
             <div className="next">
