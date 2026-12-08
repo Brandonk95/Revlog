@@ -2,6 +2,11 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.4.2',
+    date: '2026-12-08',
+    notes: ['Glovebox has its own icon now: a little glovebox under the dash, in the app and on your home screen.'],
+  },
+  {
     version: '0.4.1',
     date: '2026-12-08',
     notes: [
