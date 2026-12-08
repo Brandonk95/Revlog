@@ -46,7 +46,7 @@ export default function AuthPage() {
       <div className="auth-card">
         <div className="brand" style={{ padding: 0 }}>
           <Icon name="logo" size={32} stroke="var(--accent)" />
-          <span>Revlog</span>
+          <span>Glovebox</span>
         </div>
         <p className="muted" style={{ margin: 0 }}>
           Maintenance and upgrade log for anything with an engine.

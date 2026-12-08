@@ -69,7 +69,7 @@ export function exportEntriesCsv(entries, machines, name = 'all') {
       ];
     });
   const csv = toCsv(['Date', 'Machine', 'Type', 'Entry', 'Reading', 'Unit', 'Cost', 'Fuel volume', 'Price per unit', 'Notes', 'Receipts'], rows);
-  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `revlog-entries-${slug(name)}-${todayISO()}.csv`);
+  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `glovebox-entries-${slug(name)}-${todayISO()}.csv`);
 }
 
 export function exportPartsCsv(upgrades, machines, name = 'all') {
@@ -87,7 +87,7 @@ export function exportPartsCsv(upgrades, machines, name = 'all') {
     ['Machine', 'Status', 'Part', 'Brand', 'Category', 'Installed on', 'Installed at', 'Unit', 'Cost', 'Estimate', 'Priority', 'Notes', 'Receipts'],
     rows,
   );
-  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `revlog-parts-${slug(name)}-${todayISO()}.csv`);
+  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `glovebox-parts-${slug(name)}-${todayISO()}.csv`);
 }
 
 // ---------------------------------------------------------------------------
@@ -112,7 +112,7 @@ async function newDoc(title, machine) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(...AMBER);
-  doc.text('REVLOG', M + 36, 43);
+  doc.text('GLOVEBOX', M + 36, 43);
   doc.setTextColor(...MUTED);
   doc.setFont('helvetica', 'normal');
   doc.text(`Generated ${longDate(todayISO())}`, W - M, 43, { align: 'right' });
@@ -208,7 +208,7 @@ function footer(doc) {
     doc.setFontSize(8);
     doc.setTextColor(...MUTED);
     doc.text(`Page ${i} of ${n}`, W - 44, H - 26, { align: 'right' });
-    doc.text('Revlog maintenance record', 44, H - 26);
+    doc.text('Glovebox maintenance record', 44, H - 26);
   }
 }
 

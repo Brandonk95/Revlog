@@ -1,4 +1,6 @@
-# Revlog
+# Glovebox
+
+*Formerly Revlog.*
 
 A self-hosted maintenance and upgrade logger for anything with an engine: trucks, dirt bikes, boats, mowers, generators and chainsaws.
 
@@ -20,21 +22,23 @@ Password-reset emails need SMTP. Set it up in the admin UI under Settings → Ma
 
 ```bash
 cp .env.example .env              # optional: port, time zone, admin login
-docker compose up -d --build      # http://<host>:8080
+docker compose up -d --build --remove-orphans   # http://<host>:8080
 ```
 
-- Your data (database and receipts) lives in the `revlog_data` volume. Back it up.
-- The admin UI is at `http://<host>:8080/_/`. Either set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD`, or open the one-time setup link printed by `docker logs revlog`.
+- Your data (database and receipts) lives in the `revlog_revlog_data` volume. It keeps its pre-rename name so existing installs find their data. Back it up.
+- The admin UI is at `http://<host>:8080/_/`. Either set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD`, or open the one-time setup link printed by `docker logs glovebox`.
 - Schema migrations run automatically every time the container starts.
 
 ## CasaOS (auto-updates every 5 minutes)
 
-1. Push this repo to GitHub. `.github/workflows/docker.yml` builds `ghcr.io/<you>/revlog:latest` (amd64 and arm64) on every push to `main`.
-2. In GitHub, go to your profile → Packages → `revlog` → Package settings and set the visibility to **Public**, so CasaOS can pull the image.
+1. Push this repo to GitHub. `.github/workflows/docker.yml` builds `ghcr.io/<you>/glovebox:latest` (amd64 and arm64) on every push to `main`. It also publishes the same image as `ghcr.io/<you>/revlog:latest` so installs from before the rename keep updating.
+2. In GitHub, go to your profile → Packages → `glovebox` → Package settings and set the visibility to **Public**, so CasaOS can pull the image.
 3. In `casaos/docker-compose.yml`, replace `YOUR_GITHUB_USER` with your username in lowercase.
 4. In CasaOS, go to App Store → Custom Install → Import, paste the file, then click Install. Optionally set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD`.
 
-Data is stored in `/DATA/AppData/revlog/pb_data`. The bundled `watchtower` container checks for a new image every 300 seconds and restarts Revlog when it finds one. It is scoped to Revlog only and won't touch your other apps.
+Data is stored in `/DATA/AppData/revlog/pb_data`. The bundled `watchtower` container checks for a new image every 300 seconds and restarts Glovebox when it finds one. It is scoped to Glovebox only and won't touch your other apps.
+
+**Upgrading from Revlog on CasaOS:** nothing to do. The old app keeps pulling `revlog:latest`, which is now Glovebox. If you also want the new name in CasaOS's app list, uninstall the old app *without deleting its data*, then import the new `casaos/docker-compose.yml`. It uses the same `/DATA/AppData/revlog` folder, so your garage carries over.
 
 Open tabs check `/version.json` every 5 minutes. When a new build is live they show a small **Update ready** card with a Reload button. After an update, signed-in users get a one-time **What's new** card. To write those notes, bump `version` in `package.json` and add an entry to `src/lib/changelog.js`.
 

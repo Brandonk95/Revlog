@@ -121,7 +121,7 @@ export default function Setup() {
       <header className="setup-top">
         <span className="setup-logo">
           <Icon name="logo" size={22} stroke="var(--accent)" />
-          Revlog
+          Glovebox
         </span>
         {progressIndex >= 0 && (
           <ol className="setup-progress" aria-label={`Step ${progressIndex + 1} of ${PROGRESS_STEPS.length}`}>
@@ -244,7 +244,7 @@ export default function Setup() {
             <>
               <StepHead
                 kicker="Step 5"
-                title="What should Revlog watch?"
+                title="What should Glovebox watch?"
                 sub="Each one is “every X or Y months, whichever comes first”. Counting starts today, and you can fine-tune intervals later."
               />
               <div className="svc-list">
@@ -340,7 +340,7 @@ function Welcome({ firstName, onStart, onSample }) {
         Let’s get your garage running.
       </h1>
       <p className="welcome-sub">
-        Five quick steps to add your first machine. Trucks, bikes, boats, mowers, chainsaws: if it has an engine, Revlog
+        Five quick steps to add your first machine. Trucks, bikes, boats, mowers, chainsaws: if it has an engine, Glovebox
         keeps track of what it needs and when.
       </p>
       <div className="welcome-actions">
@@ -380,7 +380,7 @@ function Gauge() {
   };
   const ticks = Array.from({ length: 9 }, (_, i) => -120 + i * 30);
   return (
-    <svg className="gauge" viewBox="0 0 200 150" role="img" aria-label="Revlog tachometer revving">
+    <svg className="gauge" viewBox="0 0 200 150" role="img" aria-label="Glovebox tachometer revving">
       <defs>
         <radialGradient id="gauge-glow" cx="50%" cy="72%" r="55%">
           <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
@@ -583,8 +583,8 @@ function Done({ m, photo, services, onOpen, onLog, onAnother }) {
       <h1 className="done-title">{m.name.trim()} is in the garage.</h1>
       <p className="welcome-sub">
         {services.length
-          ? 'Revlog is counting from today. When something comes due, it shows up on your garage.'
-          : 'Log a service and Revlog starts a schedule for it automatically.'}
+          ? 'Glovebox is counting from today. When something comes due, it shows up on your garage.'
+          : 'Log a service and Glovebox starts a schedule for it automatically.'}
       </p>
 
       <div className="done-card">

@@ -58,7 +58,7 @@ export default function Layout() {
       <nav className="sidebar" aria-label="Main">
         <NavLink to="/" className="brand" end>
           <Icon name="logo" size={28} stroke="var(--accent)" />
-          <span>Revlog</span>
+          <span>Glovebox</span>
         </NavLink>
         <div className="nav">
           {LINKS.map((l) => (

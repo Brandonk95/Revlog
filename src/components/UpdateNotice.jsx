@@ -7,7 +7,7 @@ import Icon from './Icon.jsx';
 /* global __APP_VERSION__, __BUILD_ID__ */
 const VERSION = __APP_VERSION__;
 const BUILD = __BUILD_ID__;
-const SEEN_KEY = 'revlog.seenVersion';
+const SEEN_KEY = 'revlog.seenVersion'; // from before the rename to Glovebox; kept so nobody sees old notes again
 const CHECK_EVERY = 5 * 60 * 1000; // matches the CasaOS watchtower interval
 
 /**
@@ -29,7 +29,7 @@ export default function UpdateNotice() {
           <Icon name="refresh" size={16} stroke="var(--accent)" />
           <b>Update ready</b>
         </div>
-        <p>A new version of Revlog was installed. Reload to start using it.</p>
+        <p>A new version of Glovebox was installed. Reload to start using it.</p>
         <div className="actions">
           <button type="button" className="btn ghost small" onClick={() => setDismissedBuild(update)}>
             Later
@@ -44,7 +44,7 @@ export default function UpdateNotice() {
 
   if (news) {
     return (
-      <aside className={cls} role="status" aria-live="polite" aria-label={`What's new in Revlog ${VERSION}`}>
+      <aside className={cls} role="status" aria-live="polite" aria-label={`What's new in Glovebox ${VERSION}`}>
         <div className="notice-head">
           <Icon name="sparkle" size={16} stroke="var(--accent)" />
           <b>What’s new</b>

@@ -1,6 +1,9 @@
-# Runs the tests, then builds the Revlog image for amd64 + arm64 and pushes it to GitHub Container Registry
-# as ghcr.io/<owner>/revlog:latest on every push to main. The CasaOS install's
+# Runs the tests, then builds the Glovebox image for amd64 + arm64 and pushes it to GitHub Container Registry
+# as ghcr.io/<owner>/glovebox:latest on every push to main. The CasaOS install's
 # watchtower picks up the new image within 5 minutes.
+#
+# The same image is also published under the old name, ghcr.io/<owner>/revlog,
+# so installs from before the rename keep auto-updating without any changes.
 name: Docker image
 
 on:
@@ -40,7 +43,9 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/revlog
+          images: |
+            ghcr.io/${{ github.repository_owner }}/glovebox
+            ghcr.io/${{ github.repository_owner }}/revlog
           tags: |
             type=raw,value=latest
             type=sha,format=short

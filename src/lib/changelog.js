@@ -2,6 +2,13 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.4.1',
+    date: '2026-12-08',
+    notes: [
+      'Revlog is now Glovebox. Same app, same garage: all your machines, entries and receipts are right where you left them.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-08',
     notes: [
@@ -27,7 +34,7 @@ export const CHANGELOG = [
       'Edit any log entry or part after saving it.',
       'Export service history and build sheets as PDF, or entries and parts as CSV.',
       'Readings and costs get commas as you type.',
-      'You’ll get a heads-up like this one whenever Revlog updates.',
+      'You’ll get a heads-up like this one whenever Glovebox updates.',
     ],
   },
 ];

@@ -441,10 +441,10 @@ export function DataProvider({ children }) {
   const deleteSchedule = useCallback((id) => act(() => col('schedules').delete(id)), [act]);
 
   // ---- import / export ------------------------------------------------------
-  /** Create everything in a Revlog backup (or the sample garage) under this account. */
+  /** Create everything in a Glovebox backup (or the sample garage) under this account. */
   const importAll = useCallback(
     async (json) => {
-      if (!json || !Array.isArray(json.machines)) throw new Error('Not a Revlog backup file');
+      if (!json || !Array.isArray(json.machines)) throw new Error('Not a Glovebox backup file');
       const machineIds = {};
       await inBatches(json.machines, 4, async (m) => {
         const rec = await col('machines').create({ ...clean('machines', m), owner: user.id });
@@ -484,7 +484,7 @@ export function DataProvider({ children }) {
 
   const exportData = useCallback(
     () => ({
-      app: 'revlog',
+      app: 'glovebox',
       version: 2,
       exported: new Date().toISOString(),
       ...data,

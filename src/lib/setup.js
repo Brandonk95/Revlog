@@ -2,7 +2,7 @@
 // "Done" is remembered per user in this browser; it's also reachable from the
 // empty garage at any time.
 
-const key = (userId) => `revlog.setupDone.${userId}`;
+const key = (userId) => `revlog.setupDone.${userId}`; // pre-rename key, kept on purpose
 const DAY = 24 * 60 * 60 * 1000;
 
 export function markSetupDone(userId) {

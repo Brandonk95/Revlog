@@ -14,7 +14,7 @@ const BUILD_ID = (process.env.GIT_SHA || '').slice(0, 12) || `local-${Date.now()
 
 function versionFile() {
   return {
-    name: 'revlog-version-file',
+    name: 'glovebox-version-file',
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, build: BUILD_ID }) });

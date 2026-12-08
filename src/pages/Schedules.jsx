@@ -26,7 +26,7 @@ export default function Schedules() {
       </header>
       <section className="panel">
         {all.length === 0 ? (
-          <div className="empty">No intervals yet. Log a service entry and Revlog sets the next one for you.</div>
+          <div className="empty">No intervals yet. Log a service entry and Glovebox sets the next one for you.</div>
         ) : (
           <div className="table-wrap">
             <table className="data">

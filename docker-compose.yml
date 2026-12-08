@@ -1,19 +1,25 @@
-# Revlog: plain Docker Compose.
-#   docker compose up -d --build
+# Glovebox: plain Docker Compose.
+#   docker compose up -d --build --remove-orphans
 # then open http://<host>:8080 and create your account.
 # PocketBase admin UI: http://<host>:8080/_/
 #
 # Builds from this folder. To run the published image instead, replace `build: .`
-# with `image: ghcr.io/<your-github-user>/revlog:latest`.
+# with `image: ghcr.io/<your-github-user>/glovebox:latest`.
+#
+# Glovebox used to be called Revlog. The project and volume names below keep the
+# old name on purpose so an existing install finds its data. (`--remove-orphans`
+# clears out the old `revlog` container the first time you start the renamed one.)
+
+name: revlog   # pinned: the data volume is named after the project ("revlog_revlog_data")
 
 services:
-  revlog:
+  glovebox:
     build: .
-    image: revlog:local
-    container_name: revlog
+    image: glovebox:local
+    container_name: glovebox
     restart: unless-stopped
     ports:
-      - "${REVLOG_PORT:-8080}:8090"
+      - "${GLOVEBOX_PORT:-${REVLOG_PORT:-8080}}:8090"
     environment:
       TZ: ${TZ:-UTC}
       # Optional: creates the PocketBase admin account on start.
@@ -23,4 +29,4 @@ services:
       - revlog_data:/pb/pb_data   # database + uploaded receipts. Back this up.
 
 volumes:
-  revlog_data:
+  revlog_data:   # pre-rename name, kept so existing data is found
