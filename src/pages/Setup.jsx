@@ -4,7 +4,7 @@ import Icon, { kindIcon } from '../components/Icon.jsx';
 import MachinePhoto from '../components/MachinePhoto.jsx';
 import NumInput from '../components/NumInput.jsx';
 import { chipsFor, defaultInterval, MACHINE_KINDS } from '../lib/defaults.js';
-import { shrinkImage } from '../lib/files.js';
+import { usePhotoCrop } from '../components/PhotoCropper.jsx';
 import { fmtReading, parseNum, todayISO, UNITS } from '../lib/format.js';
 import { defaultUnitFor, markSetupDone, NAME_EXAMPLES } from '../lib/setup.js';
 import { useAuth, useData } from '../lib/store.jsx';
@@ -420,7 +420,7 @@ function PreviewCard({ m, photo }) {
   return (
     <div className="preview-card" aria-hidden="true">
       <div className="pc-photo">
-        <MachinePhoto machine={m} photo={photo} thumb="600x400" iconSize={30} />
+        <MachinePhoto machine={m} photo={photo} thumb="800x400" iconSize={30} />
       </div>
       <div className="pc-text">
         <span className="kind">{m.kind || 'Machine'}</span>
@@ -473,14 +473,8 @@ const DIGITS = '0123456789'.split('').map((d) => <span key={d}>{d}</span>);
 function PhotoDrop({ m, photo, setPhoto, setError }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
-  async function take(file) {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return setError('That file isn’t a photo.');
-    const small = await shrinkImage(file, 1600);
-    if (small.size > 10 * 1024 * 1024) return setError('That photo is too big (10 MB max).');
-    setError('');
-    setPhoto(small);
-  }
+  const crop = usePhotoCrop({ photo, setPhoto, setError });
+  const take = crop.take;
   return (
     <>
       <button
@@ -500,7 +494,7 @@ function PhotoDrop({ m, photo, setPhoto, setError }) {
       >
         {photo ? (
           <span className="photo-pop" key={photo.name + photo.size}>
-            <MachinePhoto machine={m} photo={photo} thumb="600x400" />
+            <MachinePhoto machine={m} photo={photo} thumb="800x400" />
             <span className="shine" />
           </span>
         ) : (
@@ -518,7 +512,17 @@ function PhotoDrop({ m, photo, setPhoto, setError }) {
           <button type="button" className="btn small" onClick={() => input.current?.click()}>
             Change photo
           </button>
-          <button type="button" className="btn ghost small" onClick={() => setPhoto(null)}>
+          <button type="button" className="btn small" onClick={crop.adjust}>
+            Adjust
+          </button>
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={() => {
+              setPhoto(null);
+              crop.clearSource();
+            }}
+          >
             Remove
           </button>
         </div>
@@ -533,6 +537,7 @@ function PhotoDrop({ m, photo, setPhoto, setError }) {
           e.target.value = '';
         }}
       />
+      {crop.cropper}
     </>
   );
 }

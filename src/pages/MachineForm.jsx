@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { confirmDelete } from '../components/ui.jsx';
 import { MACHINE_KINDS } from '../lib/defaults.js';
 import MachinePhoto from '../components/MachinePhoto.jsx';
+import { usePhotoCrop } from '../components/PhotoCropper.jsx';
 import NumInput from '../components/NumInput.jsx';
-import { shrinkImage } from '../lib/files.js';
 import { fmtReading, parseNum, UNITS } from '../lib/format.js';
 import { useData, useMachine } from '../lib/store.jsx';
 import NotFound from './NotFound.jsx';
@@ -24,19 +24,15 @@ export default function MachineForm() {
   const fileInput = useRef(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const crop = usePhotoCrop({ photo, setPhoto, setError });
 
   if (id && !existing) return <NotFound what="machine" />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  async function pickPhoto(e) {
+  function pickPhoto(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return setError('That file isn’t a photo.');
-    const small = await shrinkImage(file, 1600);
-    if (small.size > 10 * 1024 * 1024) return setError('That photo is too big (10 MB max).');
-    setError('');
-    setPhoto(small);
+    crop.take(file);
   }
 
   async function submit(e) {
@@ -73,7 +69,7 @@ export default function MachineForm() {
 
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="photo-field">
-          <MachinePhoto machine={f} photo={photo} thumb="600x400" iconSize={36} className="preview" />
+          <MachinePhoto machine={f} photo={photo} thumb="800x400" iconSize={36} className="preview" />
           <div className="photo-actions">
             <span className="section-label">Photo (optional)</span>
             <div className="actions">
@@ -81,7 +77,19 @@ export default function MachineForm() {
                 {photo ? 'Change photo' : 'Add photo'}
               </button>
               {photo && (
-                <button type="button" className="btn ghost" onClick={() => setPhoto(null)}>
+                <button type="button" className="btn" onClick={crop.adjust}>
+                  Adjust
+                </button>
+              )}
+              {photo && (
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => {
+                    setPhoto(null);
+                    crop.clearSource();
+                  }}
+                >
                   Remove
                 </button>
               )}
@@ -89,6 +97,7 @@ export default function MachineForm() {
             <small className="faint">Only you can see it. JPG, PNG, WebP or HEIC.</small>
           </div>
           <input ref={fileInput} type="file" accept="image/*" hidden onChange={pickPhoto} />
+          {crop.cropper}
         </div>
         <label className="field">
           <span>Name</span>

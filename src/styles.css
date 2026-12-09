@@ -388,13 +388,13 @@ table.data .nowrap { white-space: nowrap; }
 .machine-photo { display: block; object-fit: cover; width: 100%; height: 100%; }
 .machine-photo.placeholder { display: flex; align-items: center; justify-content: center; background: var(--surface-3); }
 .machine-card.has-photo { padding-top: 0; overflow: hidden; }
-.machine-card .banner { margin: 0 -20px; width: calc(100% + 40px); height: 150px; border-bottom: 1px solid var(--border); }
+.machine-card .banner { margin: 0 -20px; width: calc(100% + 40px); height: auto; aspect-ratio: 2 / 1; border-bottom: 1px solid var(--border); }
 .head-ident { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
 .head-thumb { width: 72px; height: 72px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
 @media (max-width: 599px) { .head-thumb { width: 56px; height: 56px; } }
 .machine-pick .ico { overflow: hidden; }
 .photo-field { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.photo-field .preview { width: 168px; height: 112px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
+.photo-field .preview { width: 192px; height: 96px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
 .photo-actions { display: flex; flex-direction: column; gap: 8px; }
 .photo-actions small { font-size: 12px; }
 
@@ -583,7 +583,7 @@ table.data .nowrap { white-space: nowrap; }
 
 /* photo */
 .photo-drop {
-  position: relative; height: 260px; border-radius: 18px; border: 2px dashed var(--border-dash); background: var(--surface);
+  position: relative; width: 100%; aspect-ratio: 2 / 1; min-height: 180px; border-radius: 18px; border: 2px dashed var(--border-dash); background: var(--surface);
   color: var(--text); cursor: pointer; overflow: hidden; padding: 0; transition: border-color 0.2s, transform 0.2s, background 0.2s;
   animation: pop-in 0.5s 0.15s backwards;
 }
@@ -1047,6 +1047,29 @@ table.data tbody tr:nth-child(n + 9) { animation-delay: 0.42s; }
 @media (max-width: 1023px) and (hover: none) {
   .machine-card:hover, .btn:hover { transform: none; }
 }
+
+/* ---------- photo cropper ---------- */
+.dialog.cropper { max-width: 640px; }
+.crop-frame {
+  position: relative; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius);
+  background: #07080A; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.crop-frame:active { cursor: grabbing; }
+.crop-frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.crop-frame img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.crop-grid {
+  position: absolute; inset: 0; pointer-events: none; border: 2px solid rgba(245, 165, 36, 0.85); border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.28) calc(33.33% - 0.5px), rgba(255,255,255,0.28) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.28) calc(66.66% - 0.5px), rgba(255,255,255,0.28) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(0deg, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.28) calc(33.33% - 0.5px), rgba(255,255,255,0.28) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.28) calc(66.66% - 0.5px), rgba(255,255,255,0.28) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+  opacity: 0; transition: opacity 0.2s;
+}
+.crop-frame:active .crop-grid, .crop-frame:hover .crop-grid { opacity: 1; }
+.crop-frame .crop-grid { border-color: rgba(245, 165, 36, 0.85); }
+.crop-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-faint); font-size: 13px; }
+.crop-zoom { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 18px; }
+.crop-zoom input { flex: 1; accent-color: var(--accent); height: 28px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

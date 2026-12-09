@@ -2,6 +2,11 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.5.1',
+    date: '2026-12-09',
+    notes: ['Frame your machine photos: after picking one, drag and zoom (or pinch on a phone) to crop it exactly how it shows on your garage. Tap Adjust to re-crop any time.'],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-09',
     notes: [

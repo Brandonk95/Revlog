@@ -147,7 +147,7 @@ export default function Garage() {
       <section className="machines" aria-label="Machines">
         {visibleCards.map(({ machine: m, next }) => (
           <Link key={m.id} to={`/machines/${m.id}`} className={`machine-card${m.photo ? ' has-photo' : ''}`}>
-            {m.photo && <MachinePhoto machine={m} thumb="600x400" className="banner" />}
+            {m.photo && <MachinePhoto machine={m} thumb="800x400" className="banner" />}
             <div className="top">
               <div className="ident">
                 <span className="kind">{m.kind}</span>
