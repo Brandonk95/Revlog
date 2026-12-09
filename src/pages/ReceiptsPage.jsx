@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { entryTitle } from '../components/EntriesTable.jsx';
 import { ReceiptThumb, ReceiptViewer } from '../components/Receipts.jsx';
 import { confirmDelete } from '../components/ui.jsx';
+import UploadReceipt from '../components/UploadReceipt.jsx';
 import { fmtMoney, fmtShortDate } from '../lib/format.js';
 import { useData } from '../lib/store.jsx';
 
@@ -31,7 +32,7 @@ export function ReceiptGrid({ items, showMachine = true }) {
   if (!items.length) {
     return (
       <div className="empty">
-        No receipts yet. Attach photos or PDFs when you log an entry, or from a machine’s service log.
+        No receipts yet. Upload one here, or attach photos and PDFs when you log an entry.
       </div>
     );
   }
@@ -90,6 +91,9 @@ export default function ReceiptsPage() {
           <p>
             <span className="num">{items.length}</span> {items.length === 1 ? 'file' : 'files'}
           </p>
+        </div>
+        <div className="actions">
+          <UploadReceipt />
         </div>
       </header>
       <ReceiptGrid items={items} />

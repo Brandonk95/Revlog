@@ -14,6 +14,7 @@ import { fmtReading, fmtReadingUnit, fmtShortDate, parseNum, todayISO, UNITS } f
 import { machineSchedules } from '../lib/status.js';
 import { useData, useMachine } from '../lib/store.jsx';
 import NotFound from './NotFound.jsx';
+import UploadReceipt from '../components/UploadReceipt.jsx';
 import { ReceiptGrid, receiptsFor } from './ReceiptsPage.jsx';
 
 export default function MachinePage() {
@@ -302,10 +303,10 @@ export function MachineReceipts() {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Receipts</h2>
-        <span className="faint num" style={{ fontSize: 13 }}>
-          {items.length}
-        </span>
+        <h2>
+          Receipts <span className="faint num" style={{ fontSize: 13, fontWeight: 400 }}>{items.length}</span>
+        </h2>
+        {!machine.retired && <UploadReceipt machineId={machine.id} />}
       </div>
       <ReceiptGrid items={items} showMachine={false} />
     </section>

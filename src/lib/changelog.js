@@ -2,6 +2,11 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.5.3',
+    date: '2026-12-09',
+    notes: ['Upload receipts straight from the Receipts page (or a machine’s Receipts tab). Crop the photo, then save it as a new note or attach it to an entry or part you already logged.'],
+  },
+  {
     version: '0.5.2',
     date: '2026-12-09',
     notes: ['Crop receipt photos before attaching: drag the corners to trim to just the receipt, and rotate sideways shots. PDFs attach as before.'],

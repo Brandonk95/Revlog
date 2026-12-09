@@ -96,7 +96,7 @@ const isCroppable = (f) => f.type.startsWith('image/') && f.type !== 'image/gif'
  * "Attach receipt" picker. Calls onAdded with pending receipts ({ file, ... });
  * the caller uploads them (with the new entry, or onto an existing record).
  */
-export function AttachReceipt({ onAdded, label = 'Attach receipt', compact }) {
+export function AttachReceipt({ onAdded, label = 'Attach receipt', compact, buttonClass = 'btn small', iconSize = 14 }) {
   const [busy, setBusy] = useState(false);
   // photos wait here to be cropped one at a time; PDFs skip straight through
   const [batch, setBatch] = useState(null); // { files, i, out }
@@ -152,8 +152,8 @@ export function AttachReceipt({ onAdded, label = 'Attach receipt', compact }) {
   if (compact) {
     return (
       <>
-        <label className="btn small" style={{ position: 'relative' }}>
-          <Icon name="receipt" size={14} />
+        <label className={buttonClass} style={{ position: 'relative' }}>
+          <Icon name="receipt" size={iconSize} />
           {busy ? 'Uploading…' : label}
           {input}
         </label>
