@@ -390,8 +390,8 @@ table.data .nowrap { white-space: nowrap; }
 .machine-card.has-photo { padding-top: 0; overflow: hidden; }
 .machine-card .banner { margin: 0 -20px; width: calc(100% + 40px); height: auto; aspect-ratio: 2 / 1; border-bottom: 1px solid var(--border); }
 .head-ident { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
-.head-thumb { width: 72px; height: 72px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
-@media (max-width: 599px) { .head-thumb { width: 56px; height: 56px; } }
+.head-thumb { width: 124px; height: 72px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }
+@media (max-width: 599px) { .head-thumb { width: 96px; height: 56px; } }
 .machine-pick .ico { overflow: hidden; }
 .photo-field { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .photo-field .preview { width: 192px; height: 96px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid var(--border); }

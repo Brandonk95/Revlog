@@ -51,7 +51,7 @@ export default function MachinePage() {
         </nav>
         <div className="page-head">
           <div className="head-ident">
-            {machine.photo && <MachinePhoto machine={machine} thumb="160x160" className="head-thumb" />}
+            {machine.photo && <MachinePhoto machine={machine} thumb="800x400" className="head-thumb" />}
             <div className="titles">
               <h1>{onUpgrades ? 'Build sheet' : machine.name}</h1>
               <p>
