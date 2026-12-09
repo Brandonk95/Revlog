@@ -26,7 +26,7 @@ export default function EntriesTable({ entries, machines, showMachine = true, on
   if (!entries.length) return <div className="empty">No entries yet.</div>;
   return (
     <div className="table-wrap">
-      <table className="data">
+      <table className="data stack">
         <thead>
           <tr>
             <th>Date</th>
@@ -42,8 +42,8 @@ export default function EntriesTable({ entries, machines, showMachine = true, on
             const m = byId[e.machine];
             return (
               <tr key={e.id}>
-                <td className="date num">{fmtShortDate(e.date)}</td>
-                <td>
+                <td className="date num c-meta">{fmtShortDate(e.date)}</td>
+                <td className="c-main">
                   <div style={{ fontWeight: 500 }}>{entryTitle(e)}</div>
                   {showMachine && m && (
                     <div className="sub">
@@ -57,13 +57,13 @@ export default function EntriesTable({ entries, machines, showMachine = true, on
                     </div>
                   )}
                 </td>
-                <td>
+                <td className="c-meta">
                   <span className={`tag ${e.type}`}>{e.type}</span>
                 </td>
-                <td className="r num nowrap">{m ? fmtReadingUnit(e.reading, m.meter_unit) : e.reading}</td>
-                <td className="r num">{e.type === 'Note' && !e.cost ? '—' : fmtMoney(e.cost)}</td>
+                <td className="r num nowrap c-meta">{m ? fmtReadingUnit(e.reading, m.meter_unit) : e.reading}</td>
+                <td className="r num c-aside">{e.type === 'Note' && !e.cost ? '—' : fmtMoney(e.cost)}</td>
                 {onDelete && (
-                  <td className="r nowrap">
+                  <td className="r nowrap c-full">
                     {onAddReceipt && onAddReceipt(e)}
                     <button type="button" className="link-btn" style={{ marginLeft: 12 }} onClick={() => setEditing(e)}>
                       Edit

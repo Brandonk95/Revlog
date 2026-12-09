@@ -161,7 +161,7 @@ export function MachineSchedule() {
       {list.length === 0 && <div className="empty">No intervals yet.</div>}
       <div className="table-wrap">
         {list.length > 0 && (
-          <table className="data">
+          <table className="data stack">
             <thead>
               <tr>
                 <th>Task</th>
@@ -177,26 +177,26 @@ export function MachineSchedule() {
             <tbody>
               {list.map((s) => (
                 <tr key={s.schedule.id}>
-                  <td>
+                  <td className="c-main">
                     <div style={{ fontWeight: 500 }}>{s.schedule.task}</div>
                     <div style={{ marginTop: 6 }}>
                       <StatusPill status={s.status} />
                     </div>
                   </td>
-                  <td className="num nowrap">
+                  <td className="num nowrap c-meta">
                     {[s.schedule.interval_units ? `${Number(s.schedule.interval_units).toLocaleString('en-US')} ${unit}` : null, s.schedule.interval_months ? `${s.schedule.interval_months} mo` : null]
                       .filter(Boolean)
                       .join(' / ')}
                   </td>
-                  <td className="r num nowrap">
+                  <td className="r num nowrap c-meta">
                     {fmtReadingUnit(s.schedule.last_done_reading, unit)}
                     <div className="sub">{fmtShortDate(s.schedule.last_done_date)}</div>
                   </td>
-                  <td>
+                  <td className="c-meta c-grow" style={{ flexBasis: '100%' }}>
                     <ProgressBar pct={s.pct} status={s.status} />
                   </td>
-                  <td className={`r num nowrap t-${s.status}`}>{s.when}</td>
-                  <td className="r nowrap">
+                  <td className={`r num nowrap c-aside t-${s.status}`}>{s.when}</td>
+                  <td className="r nowrap c-full">
                     <DoneButton schedule={s.schedule} machine={machine} />
                     <button type="button" className="link-btn" style={{ marginLeft: 14 }} onClick={() => setEditing(s.schedule)}>
                       Edit

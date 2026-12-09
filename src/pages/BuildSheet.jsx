@@ -59,7 +59,7 @@ export default function BuildSheet() {
             </div>
           ) : (
             <div className="table-wrap">
-              <table className="data" style={{ minWidth: 640 }}>
+              <table className="data stack" style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
                     <th>Part</th>
@@ -77,29 +77,29 @@ export default function BuildSheet() {
                     const receipts = u.receipts || [];
                     return (
                       <tr key={u.id}>
-                        <td>
+                        <td className="c-main">
                           <div style={{ fontWeight: 500 }}>{u.part}</div>
                           {u.brand && <div className="sub">{u.brand}</div>}
                         </td>
-                        <td>
+                        <td className="c-meta">
                           <span className="cat">
                             <span className="swatch" style={{ background: CATEGORY_COLORS[u.category] || CATEGORY_COLORS.Other }} />
                             {u.category}
                           </span>
                         </td>
-                        <td className="r num nowrap">
+                        <td className="r num nowrap c-meta">
                           {fmtReadingUnit(u.installed_reading, machine.meter_unit)}
                           <div className="sub">{fmtShortDate(u.installed_date)}</div>
                         </td>
-                        <td>
+                        <td className="c-meta" style={{ flexBasis: '100%' }}>
                           {receipts.length ? (
                             <ReceiptChips receipts={receipts} onRemove={(r) => confirmDelete(r.name) && removeReceipt('upgrades', u.id, r.id)} />
                           ) : (
-                            <span className="faint">None</span>
+                            <span className="faint hide-sm">None</span>
                           )}
                         </td>
-                        <td className="r num">{fmtMoney(u.cost, true)}</td>
-                        <td className="r nowrap no-print">
+                        <td className="r num c-aside">{fmtMoney(u.cost, true)}</td>
+                        <td className="r nowrap no-print c-full">
                           <AttachReceipt compact label="Receipt" onAdded={(saved) => addReceiptsTo('upgrades', u.id, saved)} />
                           <button type="button" className="link-btn" style={{ marginLeft: 12 }} onClick={() => setEditing(u)}>
                             Edit

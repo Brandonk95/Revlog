@@ -29,7 +29,7 @@ export default function Schedules() {
           <div className="empty">No intervals yet. Log a service entry and Glovebox sets the next one for you.</div>
         ) : (
           <div className="table-wrap">
-            <table className="data">
+            <table className="data stack">
               <thead>
                 <tr>
                   <th>Task</th>
@@ -44,20 +44,20 @@ export default function Schedules() {
               <tbody>
                 {all.map((s) => (
                   <tr key={s.schedule.id}>
-                    <td>
+                    <td className="c-main">
                       <div style={{ fontWeight: 500 }}>{s.schedule.task}</div>
                       <div className="sub">
                         <Link to={`/machines/${s.machine.id}/schedule`}>{s.machine.name}</Link>
                       </div>
                     </td>
-                    <td>
+                    <td className="c-meta">
                       <StatusPill status={s.status} />
                     </td>
-                    <td>
+                    <td className="c-meta c-grow">
                       <ProgressBar pct={s.pct} status={s.status} />
                     </td>
-                    <td className={`r num nowrap t-${s.status}`}>{s.when}</td>
-                    <td className="r">
+                    <td className={`r num nowrap c-aside t-${s.status}`}>{s.when}</td>
+                    <td className="r c-meta c-end">
                       <DoneButton schedule={s.schedule} machine={s.machine} />
                     </td>
                   </tr>

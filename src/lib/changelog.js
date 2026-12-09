@@ -2,6 +2,14 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.5.0',
+    date: '2026-12-09',
+    notes: [
+      'Much better on phones and tablets: tabs along the bottom, a big + button to log an entry from anywhere, and dialogs that slide up from the bottom.',
+      'Service logs, schedules and build sheets turn into easy-to-read cards on small screens. No more sideways scrolling.',
+    ],
+  },
+  {
     version: '0.4.2',
     date: '2026-12-08',
     notes: ['Glovebox has its own icon now: a little glovebox under the dash, in the app and on your home screen.'],
