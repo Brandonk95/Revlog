@@ -42,6 +42,15 @@ Data is stored in `/DATA/AppData/revlog/pb_data`. The bundled `watchtower` conta
 
 Open tabs check `/version.json` every 5 minutes. When a new build is live they show a small **Update ready** card with a Reload button. After an update, signed-in users get a one-time **What's new** card. To write those notes, bump `version` in `package.json` and add an entry to `src/lib/changelog.js`.
 
+## Install on your phone
+
+Glovebox is an installable web app, so it can sit on your home screen and open full screen.
+
+- **iPhone / iPad:** open it in Safari, tap Share, then **Add to Home Screen**. Works over plain `http://` too.
+- **Android / desktop Chrome or Edge:** tap **Install** on the garage banner or in Settings, or use the browser menu → **Install app**. These browsers only offer it over **https://** (or `localhost`), so reach Glovebox through a reverse proxy with a certificate, Tailscale (`tailscale serve`), or similar.
+
+The app always loads fresh from your server (nothing is cached offline except a "can't reach your garage" page), so updates show up straight away.
+
 ## Develop
 
 ```bash

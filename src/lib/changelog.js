@@ -2,6 +2,14 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.6.0',
+    date: '2026-12-09',
+    notes: [
+      'Install Glovebox as an app: it gets its own icon on your home screen and opens full screen. Look for Install on the garage, or see Settings → Install the app.',
+      'On iPhone: Safari → Share → Add to Home Screen.',
+    ],
+  },
+  {
     version: '0.5.3',
     date: '2026-12-09',
     notes: ['Upload receipts straight from the Receipts page (or a machine’s Receipts tab). Crop the photo, then save it as a new note or attach it to an entry or part you already logged.'],

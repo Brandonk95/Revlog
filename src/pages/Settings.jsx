@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useToast } from '../components/ui.jsx';
 import { exportEntriesCsv, exportPartsCsv } from '../lib/export.js';
 import { errorMessage } from '../lib/pb.js';
+import { InstallSection } from '../components/InstallApp.jsx';
 import { useAuth, useData } from '../lib/store.jsx';
 
 const PHASE1_KEY = 'revlog:data:v1'; // the browser-only prototype's storage
@@ -161,6 +162,8 @@ export default function Settings() {
           </div>
         </section>
       )}
+
+      <InstallSection />
 
       <section className="panel">
         <h2>Backup and export</h2>

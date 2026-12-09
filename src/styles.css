@@ -1108,6 +1108,21 @@ table.data tbody tr:nth-child(n + 9) { animation-delay: 0.42s; }
   .receipt-cropper .actions .btn.ghost { flex: 0 0 100%; order: 3; }
 }
 
+/* ---------- install the app ---------- */
+.install-banner {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 12px 14px; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--hint-bg), var(--surface)); border: 1px solid var(--hint-border);
+  animation: pop-in 0.5s 0.2s var(--spring) backwards;
+}
+.install-banner img { border-radius: 11px; flex-shrink: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+.install-text b { font-family: var(--font-head); font-size: 15px; }
+.install-text > span { font-size: 13px; color: var(--text-muted); }
+.install-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.install-actions .icon-btn { width: 36px; height: 36px; }
+.install-steps { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); font-size: 13px; }
+.install-steps b { color: #fff; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;

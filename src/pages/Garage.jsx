@@ -10,6 +10,7 @@ import { fmtMoney, fmtReading, fmtShortDate } from '../lib/format.js';
 import { isActive, machineSchedules, nextForMachine } from '../lib/status.js';
 import { needsSetup } from '../lib/setup.js';
 import { useAuth, useData } from '../lib/store.jsx';
+import { InstallBanner } from '../components/InstallApp.jsx';
 
 export default function Garage() {
   const { machines: allMachines, schedules, entries, upgrades, loadSample } = useData();
@@ -73,6 +74,7 @@ export default function Garage() {
 
   return (
     <div className="page">
+      <InstallBanner />
       <header className="page-head">
         <div className="titles">
           <h1>Garage</h1>
