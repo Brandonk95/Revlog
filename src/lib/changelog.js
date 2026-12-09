@@ -2,6 +2,11 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.5.2',
+    date: '2026-12-09',
+    notes: ['Crop receipt photos before attaching: drag the corners to trim to just the receipt, and rotate sideways shots. PDFs attach as before.'],
+  },
+  {
     version: '0.5.1',
     date: '2026-12-09',
     notes: ['Frame your machine photos: after picking one, drag and zoom (or pinch on a phone) to crop it exactly how it shows on your garage. Tap Adjust to re-crop any time.'],

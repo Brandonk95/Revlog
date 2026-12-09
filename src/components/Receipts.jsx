@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { prepareReceipts, receiptUrl } from '../lib/files.js';
 import { fmtBytes } from '../lib/format.js';
 import Icon from './Icon.jsx';
+import ReceiptCropper from './ReceiptCropper.jsx';
 import { Dialog } from './ui.jsx';
 
 /**
@@ -89,15 +90,19 @@ export function ReceiptChips({ receipts = [], onRemove }) {
   );
 }
 
+const isCroppable = (f) => f.type.startsWith('image/') && f.type !== 'image/gif';
+
 /**
  * "Attach receipt" picker. Calls onAdded with pending receipts ({ file, ... });
  * the caller uploads them (with the new entry, or onto an existing record).
  */
 export function AttachReceipt({ onAdded, label = 'Attach receipt', compact }) {
   const [busy, setBusy] = useState(false);
-  async function onChange(e) {
-    const files = [...e.target.files];
-    e.target.value = '';
+  // photos wait here to be cropped one at a time; PDFs skip straight through
+  const [batch, setBatch] = useState(null); // { files, i, out }
+
+  async function finish(files) {
+    setBatch(null);
     if (!files.length) return;
     setBusy(true);
     try {
@@ -106,6 +111,33 @@ export function AttachReceipt({ onAdded, label = 'Attach receipt', compact }) {
       setBusy(false);
     }
   }
+
+  function next(b, result) {
+    const out = result ? [...b.out, result] : b.out;
+    let i = b.i + 1;
+    while (i < b.files.length && !isCroppable(b.files[i])) out.push(b.files[i++]);
+    if (i >= b.files.length) return finish(out);
+    setBatch({ ...b, i, out });
+  }
+
+  function onChange(e) {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (!files.length) return;
+    next({ files, i: -1, out: [] });
+  }
+
+  const photos = batch ? batch.files.filter(isCroppable) : [];
+  const cropper = batch && (
+    <ReceiptCropper
+      key={batch.i}
+      file={batch.files[batch.i]}
+      step={photos.indexOf(batch.files[batch.i]) + 1}
+      total={photos.length}
+      onDone={(f) => next(batch, f)}
+      onSkip={() => next(batch, null)}
+    />
+  );
   const input = (
     <input
       type="file"
@@ -119,18 +151,24 @@ export function AttachReceipt({ onAdded, label = 'Attach receipt', compact }) {
   );
   if (compact) {
     return (
-      <label className="btn small" style={{ position: 'relative' }}>
-        <Icon name="receipt" size={14} />
-        {busy ? 'Uploading…' : label}
-        {input}
-      </label>
+      <>
+        <label className="btn small" style={{ position: 'relative' }}>
+          <Icon name="receipt" size={14} />
+          {busy ? 'Uploading…' : label}
+          {input}
+        </label>
+        {cropper}
+      </>
     );
   }
   return (
-    <label className="attach">
-      <Icon name="receipt" size={20} />
-      <span>{busy ? 'Preparing…' : label}</span>
-      {input}
-    </label>
+    <>
+      <label className="attach">
+        <Icon name="receipt" size={20} />
+        <span>{busy ? 'Preparing…' : label}</span>
+        {input}
+      </label>
+      {cropper}
+    </>
   );
 }

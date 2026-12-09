@@ -1071,6 +1071,43 @@ table.data tbody tr:nth-child(n + 9) { animation-delay: 0.42s; }
 .crop-zoom { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 18px; }
 .crop-zoom input { flex: 1; accent-color: var(--accent); height: 28px; }
 
+/* receipt cropper: free-form box with handles */
+.dialog.receipt-cropper { max-width: 720px; }
+.rc-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rc-stage { position: relative; display: flex; justify-content: center; min-height: 220px; padding: 16px; overflow: hidden; border-radius: var(--radius); background: #07080A; }
+.rc-image { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rc-image canvas { display: block; border-radius: 6px; }
+.rc-rect {
+  position: absolute; cursor: move; border: 2px solid var(--accent); touch-action: none;
+  box-shadow: 0 0 0 9999px rgba(5, 6, 8, 0.62); outline: none;
+}
+.rc-rect:focus-visible { border-color: #fff; }
+.rc-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(0deg, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+}
+/* big invisible hit areas, small visible knobs */
+.rc-h { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; touch-action: none; z-index: 1; }
+.rc-h::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #0E1013, 0 2px 8px rgba(0,0,0,0.6);
+}
+.rc-n::after, .rc-s::after { width: 22px; height: 6px; margin: -3px 0 0 -11px; border-radius: 3px; }
+.rc-e::after, .rc-w::after { width: 6px; height: 22px; margin: -11px 0 0 -3px; border-radius: 3px; }
+.rc-nw { left: 0; top: 0; cursor: nwse-resize; }
+.rc-n { left: 50%; top: 0; cursor: ns-resize; }
+.rc-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.rc-e { left: 100%; top: 50%; cursor: ew-resize; }
+.rc-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.rc-s { left: 50%; top: 100%; cursor: ns-resize; }
+.rc-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.rc-w { left: 0; top: 50%; cursor: ew-resize; }
+@media (max-width: 719px) {
+  .receipt-cropper .actions .btn.ghost { flex: 0 0 100%; order: 3; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
