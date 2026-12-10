@@ -85,3 +85,17 @@ export function compareVersions(a, b) {
   }
   return 0;
 }
+
+/**
+ * Notes for the "What's new" card: just the newest release up to `current`,
+ * and only if it's newer than the version this browser last saw. Older
+ * releases you missed aren't piled on; the latest one is what matters.
+ */
+export function latestNotes(current, seen, log = CHANGELOG) {
+  if (seen && compareVersions(current, seen) <= 0) return [];
+  const latest = log
+    .filter((c) => compareVersions(c.version, current) <= 0)
+    .sort((a, b) => compareVersions(b.version, a.version))[0];
+  if (!latest || (seen && compareVersions(latest.version, seen) <= 0)) return [];
+  return latest.notes;
+}

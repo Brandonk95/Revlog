@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CHANGELOG, compareVersions } from '../lib/changelog.js';
+import { latestNotes } from '../lib/changelog.js';
 import { useAuth } from '../lib/store.jsx';
 import Icon from './Icon.jsx';
 
@@ -13,7 +13,7 @@ const CHECK_EVERY = 5 * 60 * 1000; // matches the CasaOS watchtower interval
 /**
  * Two small cards, bottom right:
  *  - "Update ready": a newer build was deployed while this tab was open. Reload to get it.
- *  - "What's new":   shown once after an update, listing the changelog since the last version you saw.
+ *  - "What's new":   shown once after an update, with the notes for the latest release only.
  */
 export default function UpdateNotice() {
   const update = useNewBuild();
@@ -114,9 +114,7 @@ function useWhatsNew() {
 
   if (!user) return null;
   if (!seen && Date.now() - new Date(user.created).getTime() < 24 * 60 * 60 * 1000) return null;
-  const since = seen || '0.0.0';
-  if (compareVersions(VERSION, since) <= 0) return null;
-  const notes = CHANGELOG.filter((c) => compareVersions(c.version, since) > 0 && compareVersions(c.version, VERSION) <= 0).flatMap((c) => c.notes);
+  const notes = [...latestNotes(VERSION, seen)];
   if (!notes.length) return null;
   notes.dismiss = () => {
     localStorage.setItem(SEEN_KEY, VERSION);
