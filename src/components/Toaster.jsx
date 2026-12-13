@@ -9,8 +9,8 @@ let current = null;
 const listeners = new Set();
 const emit = () => listeners.forEach((l) => l());
 
-export function toast(text, action) {
-  current = { id: Date.now() + Math.random(), text, action };
+export function toast(text, action, { duration } = {}) {
+  current = { id: Date.now() + Math.random(), text, action, duration };
   emit();
 }
 
@@ -30,7 +30,7 @@ export default function Toaster() {
   const t = useSyncExternalStore(subscribe, () => current);
   useEffect(() => {
     if (!t) return undefined;
-    const timer = setTimeout(() => dismiss(t.id), t.action ? 7000 : 3500);
+    const timer = setTimeout(() => dismiss(t.id), t.duration || (t.action ? 7000 : 3500));
     return () => clearTimeout(timer);
   }, [t]);
   if (!t) return null;
