@@ -2,11 +2,6 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
-    version: '0.6.3',
-    date: '2026-12-13',
-    notes: ['Print a service history or build sheet straight from Export, and tap Print again if it didn’t come out right. Downloaded PDFs get a Print button too.'],
-  },
-  {
     version: '0.6.2',
     date: '2026-12-12',
     notes: ['Snowblowers and golf carts are now machine types, each with its own icon.', 'Tap Show on the sign-in page to check the password you typed.'],

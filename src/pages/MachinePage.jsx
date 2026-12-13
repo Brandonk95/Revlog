@@ -67,8 +67,6 @@ export default function MachinePage() {
               items={[
                 { label: 'Service history (PDF)', hint: 'Intervals and every log entry', run: () => exportServiceHistoryPdf(machine, data) },
                 { label: 'Build sheet (PDF)', hint: 'Installed and planned parts', run: () => exportBuildSheetPdf(machine, data) },
-                { label: 'Print service history', hint: 'Straight to your printer', run: () => exportServiceHistoryPdf(machine, data, { print: true }) },
-                { label: 'Print build sheet', hint: 'Straight to your printer', run: () => exportBuildSheetPdf(machine, data, { print: true }) },
                 { label: 'Entries (CSV)', hint: 'For a spreadsheet', run: () => exportEntriesCsv(data.entries.filter((e) => e.machine === machine.id), data.machines, machine.name) },
                 { label: 'Parts (CSV)', hint: 'Installed and planned', run: () => exportPartsCsv(data.upgrades.filter((u) => u.machine === machine.id), data.machines, machine.name) },
               ]}

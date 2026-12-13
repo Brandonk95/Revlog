@@ -78,9 +78,6 @@ export function RetireDialog({ machine, onClose }) {
             <button type="button" className="btn primary" onClick={() => exportServiceHistoryPdf(machine, data)}>
               Download history PDF
             </button>
-            <button type="button" className="btn" onClick={() => exportServiceHistoryPdf(machine, data, { print: true })}>
-              Print it
-            </button>
             <button type="button" className="btn" onClick={onClose}>
               Done
             </button>
@@ -168,11 +165,6 @@ export function RetiredBanner({ machine }) {
         {isSold && (
           <button type="button" className="btn small" onClick={() => exportServiceHistoryPdf(machine, data)}>
             History PDF
-          </button>
-        )}
-        {isSold && (
-          <button type="button" className="btn small" onClick={() => exportServiceHistoryPdf(machine, data, { print: true })}>
-            Print
           </button>
         )}
         <button

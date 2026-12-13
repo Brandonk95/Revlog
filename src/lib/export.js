@@ -13,16 +13,6 @@ function slug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-/** Download a finished PDF, or print it. Either way the toast offers the other / a retry. */
-async function deliver(doc, filename, label, { print } = {}) {
-  const blob = doc.output('blob');
-  const { printPdf } = await import('./print.js');
-  if (print) return printPdf(blob, label);
-  save(blob, filename);
-  const { toast } = await import('../components/Toaster.jsx');
-  toast(`Downloaded ${label}`, { label: 'Print', run: () => printPdf(blob, label) }, { duration: 10000 });
-}
-
 function save(blob, filename) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -223,7 +213,7 @@ function footer(doc) {
 }
 
 /** Maintenance history: schedule status plus every log entry. Handy when selling. */
-export async function exportServiceHistoryPdf(machine, { entries, schedules }, opts) {
+export async function exportServiceHistoryPdf(machine, { entries, schedules }) {
   const unit = machine.meter_unit;
   const list = entries
     .filter((e) => e.machine === machine.id)
@@ -274,11 +264,11 @@ export async function exportServiceHistoryPdf(machine, { entries, schedules }, o
   );
 
   footer(ctx.doc);
-  await deliver(ctx.doc, `${slug(machine.name)}-service-history-${todayISO()}.pdf`, 'service history', opts);
+  ctx.doc.save(`${slug(machine.name)}-service-history-${todayISO()}.pdf`);
 }
 
 /** Build sheet: installed parts, spend by category, planned parts. */
-export async function exportBuildSheetPdf(machine, { upgrades }, opts) {
+export async function exportBuildSheetPdf(machine, { upgrades }) {
   const unit = machine.meter_unit;
   const mine = upgrades.filter((u) => u.machine === machine.id);
   const installed = mine
@@ -331,5 +321,5 @@ export async function exportBuildSheetPdf(machine, { upgrades }, opts) {
   );
 
   footer(ctx.doc);
-  await deliver(ctx.doc, `${slug(machine.name)}-build-sheet-${todayISO()}.pdf`, 'build sheet', opts);
+  ctx.doc.save(`${slug(machine.name)}-build-sheet-${todayISO()}.pdf`);
 }
