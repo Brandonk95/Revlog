@@ -4,7 +4,7 @@
 
 export const MACHINE_KINDS = [
   'Truck', 'Car', 'Motorcycle', 'Dirt bike', 'ATV / UTV', 'Boat',
-  'Riding mower', 'Push mower', 'Generator', 'Chainsaw', 'Other',
+  'Riding mower', 'Push mower', 'Snowblower', 'Golf cart', 'Generator', 'Chainsaw', 'Other',
 ];
 
 export const ENTRY_TYPES = ['Service', 'Upgrade', 'Fuel', 'Note'];

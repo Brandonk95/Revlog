@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { errorMessage } from '../lib/pb.js';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../lib/store.jsx';
 
 export default function AuthPage() {
@@ -78,8 +79,7 @@ export default function AuthPage() {
           {mode !== 'reset' && (
             <label className="field">
               <span>Password</span>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={mode === 'signup' ? 8 : undefined}
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}

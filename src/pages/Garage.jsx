@@ -185,7 +185,7 @@ export default function Garage() {
           <Link to="/machines/new" className="add-card">
             <Icon name="plus" size={28} stroke="var(--text-faint)" />
             <b>Add a machine</b>
-            <small>Car, bike, boat, mower, generator, chainsaw. Track by miles, km or engine hours.</small>
+            <small>Car, bike, boat, mower, snowblower, golf cart, generator. Track by miles, km or engine hours.</small>
           </Link>
         )}
       </section>

@@ -1123,6 +1123,17 @@ table.data tbody tr:nth-child(n + 9) { animation-delay: 0.42s; }
 .install-steps { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); font-size: 13px; }
 .install-steps b { color: #fff; }
 
+/* password show / hide */
+.pw-wrap { display: flex; align-items: center; gap: 8px; }
+.pw-wrap input { flex: 1; min-width: 0; }
+.pw-toggle {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; margin: -8px -6px -8px 0; padding: 8px 8px;
+  min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-faint);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: color 0.15s, background 0.15s;
+}
+.pw-toggle:hover, .pw-toggle[aria-pressed='true'] { color: var(--accent); background: var(--surface-2); }
+input::-ms-reveal, input::-ms-clear { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;

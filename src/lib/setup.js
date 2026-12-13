@@ -16,7 +16,7 @@ export function needsSetup(user, machines) {
 }
 
 // Hour-meter machines; everything else defaults to miles.
-const HOUR_KINDS = ['Boat', 'Riding mower', 'Push mower', 'Generator', 'Chainsaw'];
+const HOUR_KINDS = ['Boat', 'Riding mower', 'Push mower', 'Snowblower', 'Golf cart', 'Generator', 'Chainsaw'];
 export const defaultUnitFor = (kind) => (HOUR_KINDS.includes(kind) ? 'hrs' : 'mi');
 
 export const NAME_EXAMPLES = {
@@ -28,6 +28,8 @@ export const NAME_EXAMPLES = {
   Boat: '2015 Yamaha 242X',
   'Riding mower': 'John Deere X350',
   'Push mower': 'Honda HRX217',
+  Snowblower: 'Ariens Deluxe 28',
+  'Golf cart': '2018 Club Car Onward',
   Generator: 'Honda EU2200i',
   Chainsaw: 'Stihl MS 271',
   Other: 'My machine',

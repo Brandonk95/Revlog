@@ -102,6 +102,32 @@ const PATHS = {
       <path d="M20 21v-5h-5" />
     </>
   ),
+  snow: (
+    <>
+      <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+      <path d="M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5M4 10.5l2.6-.9-.5-2.7M20 13.5l-2.6.9.5 2.7M4 13.5l2.6.9-.5 2.7M20 10.5l-2.6-.9.5-2.7" />
+    </>
+  ),
+  cart: (
+    <>
+      <path d="M4 5h14M6 5v9M16 5l2 9" />
+      <path d="M3 14h18l-1 3H4z" />
+      <circle cx="7" cy="18.5" r="1.5" />
+      <circle cx="17" cy="18.5" r="1.5" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  'eye-off': (
+    <>
+      <path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.7 3.6M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+    </>
+  ),
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
 };
 
@@ -130,6 +156,8 @@ export function kindIcon(kind = '') {
   const k = kind.toLowerCase();
   if (k.includes('boat')) return 'boat';
   if (k.includes('generator')) return 'bolt';
+  if (k.includes('snow')) return 'snow';
+  if (k.includes('golf') || k.includes('cart')) return 'cart';
   if (k.includes('mower') || k.includes('chainsaw')) return 'leaf';
   if (k.includes('bike') || k.includes('motorcycle') || k.includes('atv')) return 'bike';
   return 'truck';

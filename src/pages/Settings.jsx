@@ -3,6 +3,7 @@ import { useToast } from '../components/ui.jsx';
 import { exportEntriesCsv, exportPartsCsv } from '../lib/export.js';
 import { errorMessage } from '../lib/pb.js';
 import { InstallSection } from '../components/InstallApp.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth, useData } from '../lib/store.jsx';
 
 const PHASE1_KEY = 'revlog:data:v1'; // the browser-only prototype's storage
@@ -109,11 +110,11 @@ export default function Settings() {
           <div className="grid-2">
             <label className="field">
               <span>Current password</span>
-              <input type="password" autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} required />
+              <PasswordInput autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} required />
             </label>
             <label className="field">
               <span>New password</span>
-              <input type="password" autoComplete="new-password" minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
+              <PasswordInput autoComplete="new-password" minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
             </label>
           </div>
           <div className="actions" style={{ justifyContent: 'flex-end' }}>

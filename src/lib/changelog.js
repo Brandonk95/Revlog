@@ -2,6 +2,11 @@
 // entry here and signed-in users get a small "What's new" card once.
 export const CHANGELOG = [
   {
+    version: '0.6.2',
+    date: '2026-12-12',
+    notes: ['Snowblowers and golf carts are now machine types, each with its own icon.', 'Tap Show on the sign-in page to check the password you typed.'],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-09',
     notes: [
